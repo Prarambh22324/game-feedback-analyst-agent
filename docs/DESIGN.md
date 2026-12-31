@@ -1,0 +1,149 @@
+# Design: Game Feedback Analyst Agent
+
+Status: **proposed, awaiting approval**. Game names are still to be chosen.
+
+## 1. Folder structure
+
+```
+game-feedback-agent/
+├─ docker-compose.yml          # postgres(pgvector) + backend + frontend; Ollama runs on the host
+├─ .env.example                # LLM_PROVIDER, LLM_MODEL, EMBED_MODEL, keys, limits (no real secrets)
+├─ README.md
+├─ .github/workflows/tests.yml
+├─ data/
+│  ├─ games.yaml               # name ↔ Steam appid
+│  ├─ patches.yaml             # hand-verified: game, version, release date, source URL
+│  ├─ raw/                     # raw Steam JSON pages (gitignored)
+│  └─ eval/
+│     ├─ test_queries.jsonl    # 50 queries + expected tools
+│     ├─ search_labels.jsonl   # 20 queries + relevant review IDs
+│     └─ sentiment_labels.csv  # 200 hand-labelled reviews
+├─ backend/
+│  ├─ Dockerfile  pyproject.toml  alembic.ini
+│  ├─ app/
+│  │  ├─ main.py               # FastAPI app, lifespan, CORS
+│  │  ├─ config.py             # pydantic-settings, reads .env
+│  │  ├─ db/                   # async SQLAlchemy models, session, alembic migrations
+│  │  ├─ models/               # providers.py (Ollama/Gemini factory), embeddings.py, sentiment.py, nli.py
+│  │  ├─ ingestion/            # steam_client.py, clean.py, patches.py, pipeline.py, sync.py
+│  │  ├─ tools/                # search, sentiment, clustering, patch_compare, report + Pydantic schemas
+│  │  ├─ agent/                # prompts.py, loop.py, guardrails.py, citations.py, verifier.py
+│  │  ├─ insights/             # fix_first.py, spikes.py (SQL + scoring)
+│  │  ├─ api/                  # routes: chat (SSE), reviews, stats, insights, reports, demo, admin
+│  │  ├─ demo/                 # cache.py, ratelimit.py, budget.py
+│  │  └─ observability/        # runlog.py → agent_runs / tool_calls tables
+│  ├─ scripts/                 # probe_tool_selection.py, ingest.py, sync.py
+│  ├─ eval/                    # tool_selection, citations, search_compare, sentiment_check, results/
+│  └─ tests/                   # one file per tool, mocked LLM, prompt-injection case
+└─ frontend/                   # Vite + React (JS)
+   └─ src/ api/sse.js, components/{ChatPanel, ToolTrace, CitationChip, ReviewDrawer,
+           SentimentByPatchChart, FixFirstTable, SpikeAlerts, ReportButton, ExampleQuestions}.jsx
+```
+
+## 2. Database schema (PostgreSQL 16 + pgvector)
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE games (
+  id SERIAL PRIMARY KEY, steam_appid INT UNIQUE NOT NULL,
+  name TEXT NOT NULL, slug TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE patches (
+  id SERIAL PRIMARY KEY, game_id INT REFERENCES games,
+  version TEXT NOT NULL, released_at TIMESTAMPTZ NOT NULL, source_url TEXT,
+  UNIQUE (game_id, version)
+);
+
+CREATE TABLE reviews (
+  review_id        BIGINT PRIMARY KEY,          -- Steam recommendationid
+  game_id          INT NOT NULL REFERENCES games,
+  text             TEXT NOT NULL,
+  text_hash        CHAR(64) NOT NULL,           -- normalized-text hash: dedupe + edit detection
+  voted_up         BOOLEAN NOT NULL,
+  playtime_at_review_min INT,
+  created_at       TIMESTAMPTZ NOT NULL,
+  updated_at       TIMESTAMPTZ NOT NULL,        -- Steam timestamp_updated
+  patch_id         INT REFERENCES patches,      -- derived from date, recomputable
+  votes_helpful    INT,
+  sentiment_label  TEXT CHECK (sentiment_label IN ('negative','neutral','positive')),
+  sentiment_score  REAL,                        -- P(pos) − P(neg), in [-1, 1]
+  sentiment_model  TEXT,
+  embedding        VECTOR(384),
+  embedding_model  TEXT,
+  tsv              TSVECTOR GENERATED ALWAYS AS (to_tsvector('english', text)) STORED,
+  processed_at     TIMESTAMPTZ                  -- NULL = sentiment/embedding pending
+);
+CREATE INDEX ON reviews USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX ON reviews USING gin (tsv);
+CREATE INDEX ON reviews (game_id, created_at);
+CREATE INDEX ON reviews (game_id, patch_id);
+
+-- complaint clustering: one fitted model per game; members counted per patch in SQL
+CREATE TABLE cluster_runs (id SERIAL PRIMARY KEY, game_id INT, params JSONB, created_at TIMESTAMPTZ);
+CREATE TABLE clusters (id SERIAL PRIMARY KEY, run_id INT REFERENCES cluster_runs,
+  label TEXT, top_terms TEXT[], size INT);
+CREATE TABLE cluster_members (cluster_id INT REFERENCES clusters, review_id BIGINT REFERENCES reviews,
+  distance REAL, PRIMARY KEY (cluster_id, review_id));
+
+-- observability + eval
+CREATE TABLE agent_runs (
+  id UUID PRIMARY KEY, created_at TIMESTAMPTZ, source TEXT,   -- api | eval | demo
+  question TEXT, provider TEXT, model TEXT, verifier_on BOOLEAN,
+  steps INT, prompt_tokens INT, completion_tokens INT, latency_ms INT,
+  answer TEXT, citations JSONB, error TEXT
+);
+CREATE TABLE tool_calls (
+  id BIGSERIAL PRIMARY KEY, run_id UUID REFERENCES agent_runs, step INT,
+  tool TEXT, args JSONB, result_summary JSONB, latency_ms INT, error TEXT
+);
+
+CREATE TABLE reports (id UUID PRIMARY KEY, run_id UUID, game_id INT,
+  patch_from INT, patch_to INT, file_path TEXT, created_at TIMESTAMPTZ);
+CREATE TABLE sync_state (game_id INT PRIMARY KEY, last_synced_at TIMESTAMPTZ,
+  last_new INT, last_edited INT);
+CREATE TABLE answer_cache (question_hash CHAR(64), model TEXT, response JSONB,
+  created_at TIMESTAMPTZ, PRIMARY KEY (question_hash, model));
+CREATE TABLE llm_spend (day DATE, provider TEXT, tokens_in BIGINT, tokens_out BIGINT,
+  est_cost_usd NUMERIC(10,4), PRIMARY KEY (day, provider));
+```
+
+Notes:
+- **Re-runnable ingestion:** reviews are upserted on `review_id`. A changed `text_hash` resets `processed_at` to NULL, so only new or edited reviews are re-embedded. The scheduled sync reuses this same path.
+- **Patch assignment** is a single SQL `UPDATE`: each review gets the latest patch released on or before its date. Correcting `patches.yaml` reassigns everything without fetching again.
+- **Clusters are fitted once per game** on negative reviews. Volume, growth and spikes are `GROUP BY patch_id` queries over `cluster_members`, so counting stays in SQL and out of the LLM.
+
+## 3. API design
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/chat` | `{question, game?, verifier?}` → SSE stream |
+| GET | `/api/runs/{id}` | Full trace of a past run |
+| GET | `/api/reviews/{id}` | One review (citation click) |
+| GET | `/api/games` | Games with their patch lists |
+| GET | `/api/stats/sentiment-by-patch?game=` | Chart data, computed in SQL |
+| GET | `/api/insights/fix-first?game=&patch=` | Ranked clusters with score breakdown |
+| GET | `/api/insights/spikes?game=&patch=` | Spike alerts against the previous patch |
+| POST | `/api/reports` | Builds a PDF → `{report_id}` |
+| GET | `/api/reports/{id}/download` | PDF download |
+| GET | `/api/demo/examples` | Preloaded questions with cached answers |
+| POST | `/api/admin/sync` | Manual sync trigger (token required) |
+| GET | `/health` | DB and LLM reachability |
+
+SSE events: `run_started`, `tool_call_start {tool,args}`, `tool_call_end {tool,summary,latency_ms,error?}`, `token {text}`, `citation_check {id,status}`, `final {answer,citations,usage}`, `error`, `done`.
+
+`EventSource` only supports GET, so the frontend reads the POST stream with `fetch` and a `ReadableStream`.
+
+## 4. Key decisions
+
+- **Agent loop:** a small custom loop on `ChatOllama(...).bind_tools()` instead of `AgentExecutor`, for direct control over the step cap (6), timeouts (60s per tool, 120s per LLM call), retries (tenacity with backoff, transient errors only) and SSE events. A failed tool returns its error to the model as a `ToolMessage` so it can recover.
+- **Citations:** answers cite inline as `[#123456]`. Any ID that no tool returned in this run is removed automatically. The verifier (feature 3) then checks that each remaining citation supports its sentence, using a small CPU NLI cross-encoder: cheaper, more consistent, and not the same model grading itself.
+- **Prompt injection:** review text reaches the LLM only inside `<review id=…>` blocks, with tag-like strings escaped. The system prompt says that content is data. Tool arguments come only from the model's own calls, and every tool is read-only. The tests include an injection case.
+- **15-review cap** is enforced inside each tool, not in the prompt. Each review is cut to about 600 characters.
+- **Search:** pgvector cosine search, Postgres full-text search, and a hybrid that merges them with Reciprocal Rank Fusion. The best one is chosen by precision@5 on 20 labelled queries.
+- **Sentiment:** `cardiffnlp/twitter-roberta-base-sentiment-latest` (3-class, about 125M parameters, CPU). It is checked against 200 hand labels, with Steam's thumbs-up/down scored on the same labels as a baseline.
+- **Language filter:** request `language=english` from Steam, then re-check each review with `lingua`, because Steam's language tag is chosen by the user and often wrong.
+- **Deduplication:** exact duplicates via a hash of the normalized text. Near-empty means fewer than 4 words or 20 characters.
+- **VRAM:** qwen3:8b at Q4 (about 5.2 GB) plus a 16k-token KV cache (about 2.3 GB) is roughly 7.5 of 8 GB. Ollama's flash attention and `q8_0` KV cache save about 1.1 GB. Embeddings, sentiment and NLI run on CPU.
+- **Provider switch:** `LLM_PROVIDER=ollama|gemini` in `.env`, read by one factory. Keys stay in the backend.
