@@ -1,0 +1,157 @@
+# Patch release dates, used to assign each review to a version.
+#
+# STATUS: DRAFT. Nothing here is verified yet. Check each date against the official patch notes
+# (Steam news / developer site), set verified: true, and replace source_url with the official link.
+# Dates are UTC midnight unless a time is given. Reviews written earlier on release day than
+# the actual rollout get the new version; that edge case is accepted.
+#
+# Granularity: content updates and numbered point patches only. Hotfixes (e.g. NMS 5.51, 5.52)
+# are folded into their parent update, so each version keeps a usable sample size.
+#
+# A review belongs to the latest patch with released_at <= the review's last-edit time.
+# After editing this file, run: uv run python -m scripts.ingest patches
+
+patches:
+  # ---------------- Cyberpunk 2077 ----------------
+  - game: cyberpunk2077
+    version: "2.2"
+    released_at: "2024-12-10"
+    source_url: https://studioscore.net/game/1091500/updates
+    verified: false
+    notes: Baseline before the window. One list says Dec 11.
+  - game: cyberpunk2077
+    version: "2.21"
+    released_at: "2025-01-23"
+    source_url: https://cyberpunk2077.mgn.gg/cyberpunk-2077-patch-notes-and-updates
+    verified: false
+    notes: DLSS 4, Photo Mode fixes.
+  - game: cyberpunk2077
+    version: "2.3"
+    released_at: "2025-07-17"
+    source_url: https://gamerstogether.cz/en/cyberpunk-2077-update-2-3/
+    verified: false
+    notes: Delayed from Jun 26. Steam notes dated Jul 16. AutoDrive, Delamain cabs, new vehicles.
+  - game: cyberpunk2077
+    version: "2.31"
+    released_at: "2025-09-11"
+    source_url: https://cyberpunk2077.mgn.gg/cyberpunk-2077-patch-notes-and-updates
+    verified: false
+  - game: cyberpunk2077
+    version: "2.5"
+    released_at: "2026-10-22"
+    source_url: https://cyberpunk2077.mgn.gg/cyberpunk-2077-patch-notes-and-updates
+    verified: false
+    notes: Edgerunners 2 update. No numbered PC patch between 2.31 and 2.5 that I found.
+  - game: cyberpunk2077
+    version: "2.51"
+    released_at: "2026-12-08"
+    source_url: https://cyberpunk2077.mgn.gg/cyberpunk-2077-patch-notes-and-updates
+    verified: false
+
+  # ---------------- No Man's Sky ----------------
+  # No baseline found: reviews from Jan 1-28, 2025 stay "before first patch" until one is added.
+  - game: nomanssky
+    version: "5.50 Worlds Part II"
+    released_at: "2025-01-29"
+    source_url: https://nomanssky.miraheze.org/wiki/Version_History
+    verified: false
+    notes: Only one source for this date.
+  - game: nomanssky
+    version: "5.60 Relics"
+    released_at: "2025-03-26"
+    source_url: https://nomanssky.miraheze.org/wiki/Version_History
+    verified: false
+  - game: nomanssky
+    version: "5.70 Beacon"
+    released_at: "2025-06-04"
+    source_url: https://nomanssky.miraheze.org/wiki/Version_History
+    verified: false
+  - game: nomanssky
+    version: "6.00 Voyagers"
+    released_at: "2025-08-27"
+    source_url: https://nomanssky.miraheze.org/wiki/Version_History
+    verified: false
+  - game: nomanssky
+    version: "6.10 Breach"
+    released_at: "2025-10-22"
+    source_url: https://nomanssky.miraheze.org/wiki/Version_History
+    verified: false
+    notes: UNCERTAIN. Date from one wiki, another says only "Oct 2025". Version number guessed.
+  - game: nomanssky
+    version: "6.20 Remnant"
+    released_at: "2026-02-11"
+    source_url: https://nomanssky.miraheze.org/wiki/Version_History
+    verified: false
+  - game: nomanssky
+    version: "6.30 Xeno Arena"
+    released_at: "2026-04-08"
+    source_url: https://nomanssky.miraheze.org/wiki/Version_History
+    verified: false
+  - game: nomanssky
+    version: "6.40 The Swarm"
+    released_at: "2026-05-27"
+    source_url: https://nomanssky.miraheze.org/wiki/Version_History
+    verified: false
+    notes: One source only.
+  - game: nomanssky
+    version: "7.00 Cosmos"
+    released_at: "2026-09-09"
+    source_url: https://nomanssky.miraheze.org/wiki/Version_History
+    verified: false
+    notes: UNCERTAIN. One source says 6.50 and Aug 9, 2026.
+  - game: nomanssky
+    version: "7.10 Forsaken"
+    released_at: "2026-10-28"
+    source_url: https://nomanssky.miraheze.org/wiki/Version_History
+    verified: false
+
+  # ---------------- Fallout 76 (major update = season start) ----------------
+  - game: fallout76
+    version: "Milepost Zero (S19)"
+    released_at: "2024-12-03"
+    source_url: https://fallout.wiki/wiki/Fallout_76_Updates
+    verified: false
+    notes: Baseline before the window. Date from memory, NOT from a search result. Verify.
+  - game: fallout76
+    version: "Shades of Appalachia (S20)"
+    released_at: "2025-03-04"
+    source_url: https://fallout.wiki/wiki/Fallout_76_Updates
+    verified: false
+    notes: UNCERTAIN. Name and date from memory, not found in search results. Verify or remove.
+  - game: fallout76
+    version: "Gone Fission (S21)"
+    released_at: "2025-06-03"
+    source_url: https://fallout.fandom.com/wiki/Fallout_76_seasons
+    verified: false
+  - game: fallout76
+    version: "Revamp (S22)"
+    released_at: "2025-09-02"
+    source_url: https://fallout.wiki/wiki/Fallout_76_Seasons
+    verified: false
+    notes: Season name "Appalachian Modern Living". Building system overhaul.
+  - game: fallout76
+    version: "Burning Springs (S23)"
+    released_at: "2025-12-02"
+    source_url: https://fallout.wiki/wiki/Fallout_76_Seasons
+    verified: false
+  - game: fallout76
+    version: "The Backwoods (S24)"
+    released_at: "2026-03-03"
+    source_url: https://fallout.wiki/wiki/Fallout_76_Updates
+    verified: false
+  - game: fallout76
+    version: "Infestations (S25)"
+    released_at: "2026-06-02"
+    source_url: https://fallout.wiki/wiki/Fallout_76_Seasons
+    verified: false
+  - game: fallout76
+    version: "The Slasher (S26)"
+    released_at: "2026-09-15"
+    source_url: https://fallout.wiki/wiki/Fallout_76_Seasons
+    verified: false
+  - game: fallout76
+    version: "World Pets (S27)"
+    released_at: "2026-12-01"
+    source_url: https://fallout.wiki/wiki/Fallout_76_Seasons
+    verified: false
+    notes: Update name uncertain. Season 27 "You're S.P.E.C.I.A.L." started Dec 1.
