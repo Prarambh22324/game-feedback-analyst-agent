@@ -17,6 +17,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Literal
 
 import numpy as np
 from pydantic import BaseModel, Field
@@ -262,6 +263,27 @@ async def fit_game_clusters(
 class ClusterInput(SliceFilter):
     game: str = Field(..., description="Game slug or name.")
     top_n: int = Field(6, ge=1, le=12, description="How many complaint clusters to return.")
+    order: Literal["volume", "fix_priority"] = Field(
+        "volume",
+        description="volume: the most common complaints. fix_priority: ranked by the fix-first "
+        "score (how many players hit it, how often it comes with a thumbs down, and a "
+        "significant rise since the previous patch). Use fix_priority when asked what to fix "
+        "first or what to prioritise.",
+    )
+
+
+class FixScore(BaseModel):
+    rank: int | None = Field(description="1 = fix first, among topics in this slice")
+    score: float | None = Field(description="0-100 = reach + severity + trend points")
+    reach: float | None = None
+    severity: float | None = None
+    trend: float | None = None
+    thumbs_down_pct: float
+    change_pp_vs_previous_patch: float | None = None
+    rise_significant: bool | None = None
+    top3_probability: float | None = Field(
+        None, description="share of resamples in which this topic ranks top 3 (noise check)"
+    )
 
 
 class ClusterOut(BaseModel):
@@ -277,6 +299,7 @@ class ClusterOut(BaseModel):
         "not necessarily a complaint (e.g. a sad ending)."
     )
     example_ids: list[int]
+    fix_priority: FixScore | None = None
 
 
 class ClusterResult(ToolResult):
@@ -299,39 +322,27 @@ async def latest_run_id(session: AsyncSession, game_id: int) -> int:
 
 
 async def cluster_complaints(ctx: ToolContext, args: ClusterInput) -> ClusterResult:
+    from app.insights.fix_first import add_trend, score_topics, topic_stats  # avoid cycle
+
     cap = ctx.settings.max_reviews_per_llm_call
     async with ctx.session() as session, session.begin():
         await read_only(session)
         params: dict = {}
         game = await resolve_game(session, args.game)
         where, patch = await slice_where(session, game, args, params)
-        params["run"] = await latest_run_id(session, game.id)
         w = " AND ".join(where)
-        totals = (
-            await session.execute(
-                text(f"""
-                  SELECT count(*) AS n, count(*) FILTER (WHERE {COMPLAINT_SQL}) AS c
-                  FROM reviews r WHERE {w}
-                """),
-                params,
-            )
-        ).one()
-        rows = (
-            await session.execute(
-                text(f"""
-                  SELECT c.id, c.label, c.top_terms, count(*) AS n, avg(r.sentiment_score) AS s,
-                         avg(r.voted_up::int) AS rec
-                  FROM clusters c
-                  JOIN cluster_members m ON m.cluster_id = c.id
-                  JOIN reviews r ON r.review_id = m.review_id
-                  WHERE c.run_id = :run AND {w}
-                  GROUP BY c.id
-                  ORDER BY n DESC, c.id
-                  LIMIT :top
-                """),
-                {**params, "top": args.top_n},
-            )
-        ).all()
+        topics, total_n, total_c = await topic_stats(session, game, w, params)
+        # Trend needs a clean patch slice: one patch, no extra date narrowing.
+        previous = None
+        if patch is not None and not (args.date_from or args.date_to):
+            previous = await add_trend(session, game, patch, topics)
+        scored = {p.cluster_id: p for p in score_topics(topics, total_n)}
+        present = [t for t in topics if t.n > 0]
+        if args.order == "fix_priority":
+            present.sort(key=lambda t: (scored[t.cluster_id].rank or 10**6, -t.n))
+        else:
+            present.sort(key=lambda t: (-t.n, t.cluster_id))
+        rows = present[: args.top_n]
         per = max(1, cap // max(len(rows), 1))
         ex_rows = (
             await session.execute(
@@ -347,7 +358,7 @@ async def cluster_complaints(ctx: ToolContext, args: ClusterInput) -> ClusterRes
                   ) t WHERE rn <= :per
                   ORDER BY cluster_id, rn
                 """),
-                {**params, "cids": [r.id for r in rows], "per": per},
+                {**params, "cids": [t.cluster_id for t in rows], "per": per},
             )
         ).all()
 
@@ -355,19 +366,31 @@ async def cluster_complaints(ctx: ToolContext, args: ClusterInput) -> ClusterRes
     for r in ex_rows:
         examples.setdefault(r.cluster_id, []).append(review_from_row(r))
     clusters, reviews = [], []
-    for r in rows:
-        ex = examples.get(r.id, [])
+    for t in rows:
+        ex = examples.get(t.cluster_id, [])
+        pr = scored[t.cluster_id]
         clusters.append(
             ClusterOut(
-                cluster_id=r.id,
-                label=r.label,
-                top_terms=list(r.top_terms or []),
-                complaints=r.n,
-                share_of_complaints_pct=round(100 * r.n / max(totals.c, 1), 1),
-                share_of_all_reviews_pct=round(100 * r.n / max(totals.n, 1), 1),
-                avg_sentiment=round(float(r.s), 3),
-                pct_recommended=round(100 * float(r.rec), 1),
+                cluster_id=t.cluster_id,
+                label=t.label,
+                top_terms=t.top_terms,
+                complaints=t.n,
+                share_of_complaints_pct=round(100 * t.n / max(total_c, 1), 1),
+                share_of_all_reviews_pct=round(100 * t.n / max(total_n, 1), 1),
+                avg_sentiment=t.avg_sentiment or 0.0,
+                pct_recommended=round(100 * (1 - t.down / t.n), 1),
                 example_ids=[e.review_id for e in ex],
+                fix_priority=FixScore(
+                    rank=pr.rank,
+                    score=pr.score,
+                    reach=pr.components.reach if pr.components else None,
+                    severity=pr.components.severity if pr.components else None,
+                    trend=pr.components.trend if pr.components else None,
+                    thumbs_down_pct=pr.thumbs_down_pct,
+                    change_pp_vs_previous_patch=pr.change_pp,
+                    rise_significant=pr.significant,
+                    top3_probability=pr.top3_probability,
+                ),
             )
         )
         reviews.extend(ex)
@@ -379,8 +402,8 @@ async def cluster_complaints(ctx: ToolContext, args: ClusterInput) -> ClusterRes
     result = ClusterResult(
         game=game.slug,
         filters={k: v for k, v in shown.items() if v},
-        total_reviews=totals.n,
-        total_complaints=totals.c,
+        total_reviews=total_n,
+        total_complaints=total_c,
         clusters=clusters,
         reviews=reviews[:cap],
     )
@@ -389,6 +412,16 @@ async def cluster_complaints(ctx: ToolContext, args: ClusterInput) -> ClusterRes
         "keyword summaries, so read the examples before naming a topic. A review belongs to "
         "exactly one cluster. Examples are the members closest to each cluster centre."
     )
-    if totals.c < MIN_SAMPLE:
-        result.notes.append(f"Only {totals.c} complaints in this slice: low confidence.")
+    result.notes.append(
+        "fix_priority.score = reach (share of all reviews, vs the largest topic; up to 50) + "
+        "severity (thumbs-down rate in the topic; up to 30) + trend (significant rise since "
+        "the previous patch, vs the largest rise; up to 20)."
+        + (
+            f" Trend compares with {previous.version}."
+            if previous
+            else " Trend is 0 here: it needs a single-patch slice with a previous patch."
+        )
+    )
+    if total_c < MIN_SAMPLE:
+        result.notes.append(f"Only {total_c} complaints in this slice: low confidence.")
     return result

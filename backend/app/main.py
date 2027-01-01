@@ -18,7 +18,7 @@ from sqlalchemy import text
 
 from app.agent.loop import Agent
 from app.api.deps import Services, SvcDep
-from app.api.routes import chat, data, reports
+from app.api.routes import chat, data, insights, reports
 from app.config import Settings, get_settings
 from app.db.session import get_engine, get_sessionmaker
 from app.models.embeddings import Embedder
@@ -66,6 +66,7 @@ def create_app(services: Services | None = None) -> FastAPI:
     app.include_router(chat.router)
     app.include_router(data.router)
     app.include_router(reports.router)
+    app.include_router(insights.router)
 
     @app.get("/health", tags=["health"])
     async def health(svc: SvcDep) -> dict:

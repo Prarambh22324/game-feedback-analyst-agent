@@ -145,7 +145,7 @@ SSE events: `run_started`, `tool_call_start {tool,args}`, `tool_call_end {tool,s
 - **Sentiment:** `cardiffnlp/twitter-roberta-base-sentiment-latest` (3-class, about 125M parameters, CPU). It is checked against 200 hand labels, with Steam's thumbs-up/down scored on the same labels as a baseline.
 - **Language filter:** request `language=english` from Steam, then re-check each review with `lingua`, because Steam's language tag is chosen by the user and often wrong.
 - **Deduplication:** exact duplicates via a hash of the normalized text. Near-empty means fewer than 4 words or 20 characters.
-- **VRAM:** qwen3:8b at Q4 (about 5.2 GB) plus a 16k-token KV cache (about 2.3 GB) is roughly 7.5 of 8 GB. Ollama's flash attention and `q8_0` KV cache save about 1.1 GB. Embeddings, sentiment and NLI run on CPU.
+- **VRAM:** qwen3:8b at Q4 (about 5.2 GB) plus a 16k-token KV cache (about 2.3 GB) is roughly 7.5 of 8 GB. Ollama's flash attention and `q8_0` KV cache save about 1.1 GB. Embeddings and sentiment run on CPU. The citation verifier reuses the loaded chat model, so it needs no extra memory.
 - **Provider switch:** `LLM_PROVIDER=ollama|gemini` in `.env`, read by one factory. Keys stay in the backend.
 
 ## 5. Tools as built
@@ -156,7 +156,7 @@ All five tools live in `backend/app/tools/`. Each has a Pydantic input schema (w
 |---|---|---|
 | `search_reviews` | semantic, keyword or hybrid search (RRF, k=60) with game, patch, date, sentiment and recommended filters | pgvector (iterative HNSW scan), Postgres full-text search |
 | `analyze_sentiment` | counts, % recommended, average sentiment and label shares by patch, month, game or overall, plus the most-helpful negative and positive examples | SQL |
-| `cluster_complaints` | complaint topics in a slice, ranked by volume, with share and % recommended | SQL over a per-game k-means fit |
+| `cluster_complaints` | complaint topics in a slice, with share, % recommended and a fix-first score breakdown; ordered by volume, or by fix priority (`order="fix_priority"`) | SQL over a per-game k-means fit |
 | `compare_patches` | before vs after: metric deltas with two-proportion z-tests, and topic shifts as a share of all reviews with Benjamini–Hochberg adjustment | SQL and arithmetic |
 | `generate_report` | PDF built from the outputs of `compare_patches` and `analyze_sentiment`, plus an optional agent summary | reportlab |
 
@@ -197,6 +197,20 @@ Changes made to the tools during this stage:
 - **Measured** (docs/RESULTS.md, section 5): citation accuracy from 86.0% to 95.3% on the frozen test sheet. It catches 27 of 37 bad citations, and removes 23 of 227 good ones.
 - **Switch:** `VERIFY_CITATIONS=true|false`.
 
+## 6b. Fix-first ranking as built (feature 1)
+
+`backend/app/insights/fix_first.py` scores each complaint topic in one patch. The agent's `cluster_complaints`, the `/api/insights/fix-first` endpoint and the dashboard panel all call the same function, so they always agree.
+
+- **Score (0–100) = reach + severity + trend**, reported in points so the breakdown always adds up:
+  - **Reach, up to 50:** the topic's share of *all* reviews in the patch, relative to the largest topic. How many players run into it.
+  - **Severity, up to 30:** the topic's thumbs-down rate in the patch, shrunk toward its all-time rate with a prior worth 10 reviews, so 5 angry reviews can't claim 100%. Thumbs, not the sentiment model, because thumbs were the more accurate negative signal in the evaluation (97% vs 89% on polar reviews).
+  - **Trend, up to 20:** the rise in the topic's share since the previous patch, relative to the largest rise, counted *only* when the Benjamini–Hochberg-adjusted test is significant. Noise can't add urgency.
+- **Floor:** a topic needs at least 5 reviews in the patch to be ranked. Smaller topics are still listed, with the reason.
+- **Noise check:** a parametric bootstrap (1,000 resamples of the patch's reviews, seeded) gives each topic a `top3_probability`. The agent is told to say when the top 3 is within noise, and the panel says so too.
+- **Why not a sixth tool:** the frozen test question q17 ("what should the team fix first") expects `cluster_complaints`. Adding an `order` option keeps the tool set and the test set unchanged. The system prompt maps "what to fix first" to `order="fix_priority"`.
+- **Trend in the tool** only when the slice is exactly one patch with no date narrowing. Otherwise the trend part is 0, and a note says why.
+- **The weights are a product judgement, not a fitted model:** there is no ground truth for "what should be fixed first". The evaluation (docs/RESULTS.md, section 6) measures how stable the top of the list is when each weight changes by ±50%, and how it differs from ranking by volume.
+
 ## 7. API as built
 
 Run it with `uv run uvicorn app.main:app --port 8000`. The embedder and chat model load once at startup. These endpoints are live:
@@ -207,9 +221,10 @@ Run it with `uv run uvicorn app.main:app --port 8000`. The embedder and chat mod
 - `GET /api/runs/{id}`
 - `POST /api/reports`
 - `GET /api/reports/{id}/download`
+- `GET /api/insights/fix-first?game=&patch=` (patch defaults to the latest)
 - `GET /health`
 
-The insights, demo and admin endpoints arrive with features 1, 2, 5 and 4.
+The spike, demo and admin endpoints arrive with features 2, 5 and 4.
 
 - **SSE:** the agent runs in its own task and feeds a queue. The response sends an SSE comment every 15 s while waiting, so proxies keep the connection open. The response is sent with `Cache-Control: no-cache` and `X-Accel-Buffering: no`.
 - **One chat at a time** (`MAX_CONCURRENT_CHATS=1`), because one local GPU serves the model. A second chat waits up to 30 s, then gets `429` with `Retry-After`. The slot is freed when the stream ends, including on disconnect.
@@ -241,4 +256,5 @@ The frontend is Vite with React 19 in plain JavaScript (`frontend/`). In develop
   - Low-sample patches are hatched and labelled in the tooltip and the table, so color is never the only signal.
   - There is a table view.
 - **Dark mode** uses its own color steps. The contrast ratios were computed, not eyeballed. All text pairs are at least 5.7:1, and bars against the surface are 4.1:1 (light) and 5.1:1 (dark). White text on the dark-mode accent failed, so dark mode uses dark text there.
+- **Fix-first panel:** the top 6 topics for a chosen patch, each with a stacked bar of its reach, severity and trend points (reference palette slots 1–3, with a legend and a hover tooltip that gives the numbers). Each topic also shows its review count, thumbs-down rate, change since the previous patch (marked significant or not) and example reviews that open the drawer. A note appears when the top 3 is within noise, and there is a table view.
 - **Switching games** starts a fresh conversation, so context never carries over between games.

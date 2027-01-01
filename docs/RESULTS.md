@@ -26,6 +26,8 @@ Run on 2027-01-01, on the local stack: qwen3:8b through Ollama (num_ctx 16000, t
 | Thumbs baseline, accuracy / macro-F1 | 86.5% / 0.613 | 81–91% / 0.58–0.64 | 200 |
 | Agent latency, median / p90 / max | 10.5 s / 18.6 s / 26.0 s | | 50 |
 | Agent tokens, total prompt / completion | 332,822 / 16,748 | | 50 |
+| Fix-first #1 unchanged when any one weight moves ±50% | 19–25 of 25 (by weight) | | 25 game × patch slices |
+| Fix-first #1 differs from the largest topic | 9/25 | | 25 |
 
 Intervals: Wilson for proportions, a seeded percentile bootstrap (10,000 resamples) for means and macro-F1.
 
@@ -109,6 +111,54 @@ The verifier asks the chat model, acting as a judge, whether each cited review s
 
 **What it still misses (10 of 37).** Mostly subtle cases: a review that mentions the topic but not the specific point, and wrong-patch citations where the claim names no patch.
 
+## 6. Fix-first ranking (25 game × patch slices)
+
+There is no ground truth for "what should be fixed first", so there is no accuracy to report. This section measures what can be measured: how much the ranking depends on its weights, what it changes compared with ranking by volume, and how often the top of the list is within noise. It covers every game × patch with at least 30 reviews and at least 3 ranked topics (25 slices; 22 have a previous patch). The weights (reach 0.5, severity 0.3, trend 0.2) were set before this run and were not changed after it.
+
+**Sensitivity: each weight ×0.5 or ×1.5, the others unchanged**
+
+| Change | #1 unchanged | Same top 3 | Mean top-3 overlap | Median Kendall τ |
+|---|---|---|---|---|
+| reach ×0.5 | 19/25 | 11/25 | 2.40 / 3 | 0.85 |
+| reach ×1.5 | 21/25 | 20/25 | 2.80 / 3 | 0.91 |
+| severity ×0.5 | 19/25 | 16/25 | 2.64 / 3 | 0.85 |
+| severity ×1.5 | 23/25 | 14/25 | 2.56 / 3 | 0.92 |
+| trend ×0.5 | 25/25 | 25/25 | 3.00 / 3 | 1.00 |
+| trend ×1.5 | 25/25 | 24/25 | 2.96 / 3 | 1.00 |
+
+The #1 topic holds in at least 19 of 25 slices under every change. The order within the top 3 is less stable: it depends on how reach and severity are balanced.
+
+**Trend rarely scores.** A rise counts only if it is significant after the Benjamini–Hochberg correction, and that happened in 3 of the 22 slices with a previous patch (Cyberpunk 2.5, Fallout 76 Revamp and Burning Springs). So the trend weight barely moves the ranking, as the table shows. Per patch, most topics have 5–25 reviews, which is too few to show a significant change. This is the gate working as designed, but it means the ranking is mostly reach and severity.
+
+**Compared with ranking by volume**
+
+| | Slices |
+|---|---|
+| Same #1 as the largest topic | 16/25 |
+| Same top-3 set | 10/25 |
+| Mean top-3 overlap | 2.32 / 3 |
+| Largest topic is mostly thumbs-up (under 50% thumbs down) | 8/25 |
+| ...and the fix-first ranking moves it off #1 | 7/8 |
+| ...but it is still in the fix-first top 3 | 6/8 |
+
+Severity does what it was added for: topics made of emotional praise ("years / great / bought" in No Man's Sky 7.10, 9% thumbs down) lose the #1 spot. But with reach weighted 0.5, a praise topic twice the size of the next one still ranks 2nd or 3rd. This is a known limit of the current weights, not something the evaluation tuned away.
+
+**Noise.** Over 1,000 bootstrap resamples of each patch's reviews, the #1 topic stayed in the top 3 a median 88% of the time, and at least 80% of the time in 17 of 25 slices. All three top topics had a top-3 probability of at least 0.5 in only 15 of 25 slices. Topics have 5–25 reviews per patch, so the order among ranks 2–5 is often a coin flip. The panel and the agent say so when that is the case.
+
+**Agent regression run.** The `cluster_complaints` description and the system prompt changed, so the frozen 50 questions were run again (`agent_fixfirst_20270101T182404Z.json`). This is a new run, reported as is. Nothing was changed after seeing it.
+
+| | First run | After fix-first |
+|---|---|---|
+| Exact tool set | 46/50 | 45/50 (CI 79–96%) |
+| First tool correct | 48/50 | 47/50 |
+| Expected arguments | 21/22 | 20/22 |
+| Tool errors (recovered) | 7 | 9 |
+| Latency median / p90 | 10.5 s / 18.6 s | 11.3 s / 21.2 s |
+
+The differences are within the intervals, but two are worth naming:
+- **q17** ("what should the No Man's Sky team fix first") now calls `cluster_complaints` with `order="fix_priority"`, as intended. Its answer ranks the topics but describes severity in words ("a significant portion of players giving thumbs down") instead of giving the score breakdown the prompt asks for.
+- **q40** ("search for crash reports and check whether crash complaints grew") regressed. The model called `cluster_complaints` with `fix_priority` instead of `search_reviews` plus `compare_patches`. The new option seems to pull "did it grow" questions toward the fix-first ranking. q15 also dropped its season filter for a date range, which looks like run-to-run variation from the changed prompt, not a pattern.
+
 ## Known limits of this evaluation
 
 - The labels come from a model annotator, not from people (see the top of this page). Fifty questions and 20 queries are small sets, and the intervals above show it.
@@ -116,4 +166,4 @@ The verifier asks the chat model, acting as a judge, whether each cited review s
 - The citation verdicts are one judge's reading of 600 to 1,200 characters of each review.
 - On the 5 off-topic prompts the model called no tools, as expected, but it did answer the general-knowledge and haiku requests instead of steering back to its scope.
 - The verifier's judge is the same 8B model that wrote the answers, scored against labels from a larger model. A stronger judge (for example the Gemini provider) may do better; that has not been measured.
-- The "fix first" ranking will be scored after it is built.
+- The fix-first ranking has no ground truth: section 6 measures stability and the difference from volume, not whether its advice is right.

@@ -712,6 +712,133 @@ async def eval_verifier(results_path: Path, sheet: Path, negatives: bool) -> Non
     print(f"wrote {path}")
 
 
+# ---------------------------------------------------------------- fix-first ranking
+
+
+async def eval_fixfirst() -> None:
+    """No ground truth exists for 'what to fix first', so this measures what can be measured:
+    how much the top of the list moves when each weight changes by +-50%, how it differs from
+    ranking by volume alone, and how often the bootstrap says the top 3 is within noise."""
+    from scipy.stats import kendalltau
+
+    from app.insights.fix_first import WEIGHTS, add_trend, score_topics, topic_stats
+    from app.tools.base import MIN_SAMPLE, list_patches
+
+    perturb = {}
+    for k in WEIGHTS:
+        for f in (0.5, 1.5):
+            perturb[f"{k} x{f}"] = {**WEIGHTS, k: WEIGHTS[k] * f}
+
+    def ranked_ids(ps):
+        return [p.cluster_id for p in ps if p.rank is not None]
+
+    slices = []
+    async with get_sessionmaker()() as session:
+        games = (await session.execute(text("SELECT slug FROM games ORDER BY slug"))).all()
+        for (slug,) in games:
+            game = await resolve_game(session, slug)
+            for patch in await list_patches(session, game.id):
+                params = {"g": game.id, "p": patch.id}
+                where = "r.game_id = :g AND r.patch_id = :p AND r.processed_at IS NOT NULL"
+                topics, total, _ = await topic_stats(session, game, where, params)
+                topics = [t for t in topics if t.n > 0]
+                if total < MIN_SAMPLE:
+                    continue
+                before = await add_trend(session, game, patch, topics)
+                base = score_topics(topics, total)
+                ids = ranked_ids(base)
+                if len(ids) < 3:
+                    continue
+                score = {p.cluster_id: p.score for p in base if p.rank}
+                elig = {t.cluster_id: t for t in topics if t.cluster_id in score}
+                volume = sorted(elig, key=lambda c: (-elig[c].n, c))
+                row = {
+                    "game": slug,
+                    "patch": patch.version,
+                    "reviews": total,
+                    "topics_ranked": len(ids),
+                    "has_previous": before is not None,
+                    "trend_used": any(p.components and p.components.trend > 0 for p in base),
+                    "top3": ids[:3],
+                    "top3_labels": [p.label for p in base[:3]],
+                    "top3_probability": [p.top3_probability for p in base[:3]],
+                    "volume_top3": volume[:3],
+                    "volume_top1_thumbs_down_pct": next(
+                        p.thumbs_down_pct for p in base if p.cluster_id == volume[0]
+                    ),
+                    "perturb": {},
+                }
+                for name, w in perturb.items():
+                    alt = score_topics(topics, total, w)
+                    alt_score = {p.cluster_id: p.score for p in alt if p.rank}
+                    keys = sorted(score)
+                    tau = kendalltau([score[k] for k in keys], [alt_score[k] for k in keys])[0]
+                    row["perturb"][name] = {
+                        "top1_same": ranked_ids(alt)[0] == ids[0],
+                        "top3_overlap": len(set(ranked_ids(alt)[:3]) & set(ids[:3])),
+                        "kendall_tau": None if math.isnan(tau) else round(float(tau), 3),
+                    }
+                slices.append(row)
+
+    n = len(slices)
+    sens = {}
+    for name in perturb:
+        rows = [s["perturb"][name] for s in slices]
+        taus = [r["kendall_tau"] for r in rows if r["kendall_tau"] is not None]
+        sens[name] = {
+            "top1_same": sum(r["top1_same"] for r in rows),
+            "top3_identical": sum(r["top3_overlap"] == 3 for r in rows),
+            "mean_top3_overlap": round(sum(r["top3_overlap"] for r in rows) / n, 2),
+            "median_kendall_tau": round(sorted(taus)[len(taus) // 2], 3) if taus else None,
+        }
+    vol = {
+        "top1_same": sum(s["top3"][0] == s["volume_top3"][0] for s in slices),
+        "top3_identical_set": sum(set(s["top3"]) == set(s["volume_top3"]) for s in slices),
+        "mean_top3_overlap": round(
+            sum(len(set(s["top3"]) & set(s["volume_top3"])) for s in slices) / n, 2
+        ),
+        "volume_top1_mostly_thumbs_up": sum(s["volume_top1_thumbs_down_pct"] < 50 for s in slices),
+        "of_which_demoted_from_top1": sum(
+            s["volume_top1_thumbs_down_pct"] < 50 and s["top3"][0] != s["volume_top3"][0]
+            for s in slices
+        ),
+    }
+    p1 = sorted(s["top3_probability"][0] for s in slices)
+    noise = {
+        "median_p_top3_of_rank1": p1[len(p1) // 2],
+        "rank1_p_at_least_0.8": sum(x >= 0.8 for x in p1),
+        "all_top3_p_at_least_0.5": sum(
+            all(x >= 0.5 for x in s["top3_probability"]) for s in slices
+        ),
+    }
+    payload = {
+        "slices": n,
+        "slices_with_previous_patch": sum(s["has_previous"] for s in slices),
+        "slices_where_trend_scored": sum(s["trend_used"] for s in slices),
+        "weights": WEIGHTS,
+        "sensitivity": sens,
+        "vs_volume": vol,
+        "noise": noise,
+        "per_slice": slices,
+    }
+    path = write_result("fixfirst", payload)
+    print(f"{n} game x patch slices (>= {MIN_SAMPLE} reviews, >= 3 ranked topics)")
+    print(
+        f"trend scored in {payload['slices_where_trend_scored']} of "
+        f"{payload['slices_with_previous_patch']} slices with a previous patch"
+    )
+    print("sensitivity:")
+    for k, v in sens.items():
+        print(
+            f"  {k:<14} top1 same {v['top1_same']}/{n}  top3 identical "
+            f"{v['top3_identical']}/{n}  mean overlap {v['mean_top3_overlap']}/3  "
+            f"median tau {v['median_kendall_tau']}"
+        )
+    print("vs volume:", vol)
+    print("noise:", noise)
+    print("wrote", path)
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -733,6 +860,8 @@ async def main(a: argparse.Namespace) -> None:
             eval_citations(Path(a.sheet))
         elif a.cmd == "verifier":
             await eval_verifier(Path(a.results), Path(a.sheet), a.negatives)
+        elif a.cmd == "fixfirst":
+            await eval_fixfirst()
     finally:
         await get_engine().dispose()
 
@@ -756,4 +885,5 @@ if __name__ == "__main__":
     ve.add_argument("results", help="agent results JSON whose citations are labelled")
     ve.add_argument("sheet", help="citation sheet with 'supports' filled in")
     ve.add_argument("--negatives", action="store_true", help="dev only: add swapped pairs")
+    sub.add_parser("fixfirst")
     asyncio.run(main(p.parse_args()))

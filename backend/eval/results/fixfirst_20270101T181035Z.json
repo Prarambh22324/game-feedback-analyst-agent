@@ -1,0 +1,1587 @@
+{
+  "slices": 25,
+  "slices_with_previous_patch": 22,
+  "slices_where_trend_scored": 3,
+  "weights": {
+    "reach": 0.5,
+    "severity": 0.3,
+    "trend": 0.2
+  },
+  "sensitivity": {
+    "reach x0.5": {
+      "top1_same": 19,
+      "top3_identical": 11,
+      "mean_top3_overlap": 2.4,
+      "median_kendall_tau": 0.848
+    },
+    "reach x1.5": {
+      "top1_same": 21,
+      "top3_identical": 20,
+      "mean_top3_overlap": 2.8,
+      "median_kendall_tau": 0.913
+    },
+    "severity x0.5": {
+      "top1_same": 19,
+      "top3_identical": 16,
+      "mean_top3_overlap": 2.64,
+      "median_kendall_tau": 0.848
+    },
+    "severity x1.5": {
+      "top1_same": 23,
+      "top3_identical": 14,
+      "mean_top3_overlap": 2.56,
+      "median_kendall_tau": 0.917
+    },
+    "trend x0.5": {
+      "top1_same": 25,
+      "top3_identical": 25,
+      "mean_top3_overlap": 3.0,
+      "median_kendall_tau": 1.0
+    },
+    "trend x1.5": {
+      "top1_same": 25,
+      "top3_identical": 24,
+      "mean_top3_overlap": 2.96,
+      "median_kendall_tau": 1.0
+    }
+  },
+  "vs_volume": {
+    "top1_same": 16,
+    "top3_identical_set": 10,
+    "mean_top3_overlap": 2.32,
+    "volume_top1_mostly_thumbs_up": 8,
+    "of_which_demoted_from_top1": 7
+  },
+  "noise": {
+    "median_p_top3_of_rank1": 0.875,
+    "rank1_p_at_least_0.8": 17,
+    "all_top3_p_at_least_0.5": 15
+  },
+  "per_slice": [
+    {
+      "game": "cyberpunk2077",
+      "patch": "2.2",
+      "reviews": 312,
+      "topics_ranked": 5,
+      "has_previous": false,
+      "trend_used": false,
+      "top3": [
+        92,
+        100,
+        88
+      ],
+      "top3_labels": [
+        "story / great / world",
+        "update / years / bugs",
+        "head / johnny / fucked"
+      ],
+      "top3_probability": [
+        0.881,
+        0.572,
+        0.765
+      ],
+      "volume_top3": [
+        92,
+        88,
+        94
+      ],
+      "volume_top1_thumbs_down_pct": 20.9,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": false,
+          "top3_overlap": 3,
+          "kendall_tau": 0.8
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.8
+        },
+        "severity x1.5": {
+          "top1_same": false,
+          "top3_overlap": 3,
+          "kendall_tau": 0.8
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "cyberpunk2077",
+      "patch": "2.21",
+      "reviews": 1824,
+      "topics_ranked": 15,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        87,
+        100,
+        92
+      ],
+      "top3_labels": [
+        "story / boring / feels",
+        "update / years / bugs",
+        "story / great / world"
+      ],
+      "top3_probability": [
+        0.983,
+        0.669,
+        0.339
+      ],
+      "volume_top3": [
+        92,
+        87,
+        100
+      ],
+      "volume_top1_thumbs_down_pct": 20.4,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.81
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.938
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.848
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.867
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "cyberpunk2077",
+      "patch": "2.3",
+      "reviews": 677,
+      "topics_ranked": 11,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        87,
+        100,
+        98
+      ],
+      "top3_labels": [
+        "story / boring / feels",
+        "update / years / bugs",
+        "crashes / crashing / update"
+      ],
+      "top3_probability": [
+        0.875,
+        0.839,
+        0.524
+      ],
+      "volume_top3": [
+        100,
+        87,
+        97
+      ],
+      "volume_top1_thumbs_down_pct": 68.1,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.891
+        },
+        "reach x1.5": {
+          "top1_same": false,
+          "top3_overlap": 3,
+          "kendall_tau": 0.891
+        },
+        "severity x0.5": {
+          "top1_same": false,
+          "top3_overlap": 2,
+          "kendall_tau": 0.855
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.891
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "cyberpunk2077",
+      "patch": "2.31",
+      "reviews": 4101,
+      "topics_ranked": 15,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        87,
+        101,
+        100
+      ],
+      "top3_labels": [
+        "story / boring / feels",
+        "boring / story / buy",
+        "update / years / bugs"
+      ],
+      "top3_probability": [
+        1.0,
+        0.995,
+        0.849
+      ],
+      "volume_top3": [
+        87,
+        101,
+        100
+      ],
+      "volume_top1_thumbs_down_pct": 87.2,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.848
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.962
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.924
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.943
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "cyberpunk2077",
+      "patch": "2.5",
+      "reviews": 1083,
+      "topics_ranked": 14,
+      "has_previous": true,
+      "trend_used": true,
+      "top3": [
+        98,
+        100,
+        87
+      ],
+      "top3_labels": [
+        "crashes / crashing / update",
+        "update / years / bugs",
+        "story / boring / feels"
+      ],
+      "top3_probability": [
+        1.0,
+        0.716,
+        0.617
+      ],
+      "volume_top3": [
+        98,
+        88,
+        100
+      ],
+      "volume_top1_thumbs_down_pct": 75.8,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.862
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.95
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.811
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.9
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.994
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "cyberpunk2077",
+      "patch": "2.51",
+      "reviews": 414,
+      "topics_ranked": 9,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        95,
+        87,
+        100
+      ],
+      "top3_labels": [
+        "world / story / fun",
+        "story / boring / feels",
+        "update / years / bugs"
+      ],
+      "top3_probability": [
+        0.729,
+        0.616,
+        0.459
+      ],
+      "volume_top3": [
+        95,
+        92,
+        87
+      ],
+      "volume_top1_thumbs_down_pct": 51.3,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": false,
+          "top3_overlap": 2,
+          "kendall_tau": 0.722
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.778
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.722
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.93
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "fallout76",
+      "patch": "Milepost Zero (S19)",
+      "reviews": 422,
+      "topics_ranked": 15,
+      "has_previous": false,
+      "trend_used": false,
+      "top3": [
+        111,
+        120,
+        116
+      ],
+      "top3_labels": [
+        "fun / quests / update",
+        "bethesda / new / buy",
+        "fps / settings / runs"
+      ],
+      "top3_probability": [
+        0.833,
+        0.497,
+        0.463
+      ],
+      "volume_top3": [
+        111,
+        108,
+        116
+      ],
+      "volume_top1_thumbs_down_pct": 56.4,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": false,
+          "top3_overlap": 3,
+          "kendall_tau": 0.804
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.88
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.856
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.88
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.99
+        }
+      }
+    },
+    {
+      "game": "fallout76",
+      "patch": "Shades of Appalachia (S20)",
+      "reviews": 728,
+      "topics_ranked": 20,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        114,
+        105,
+        112
+      ],
+      "top3_labels": [
+        "bethesda / bugs / fix",
+        "money / years / bugs",
+        "feels / fun / story"
+      ],
+      "top3_probability": [
+        0.795,
+        0.627,
+        0.486
+      ],
+      "volume_top3": [
+        114,
+        112,
+        105
+      ],
+      "volume_top1_thumbs_down_pct": 83.6,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.821
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.913
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.842
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.913
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "fallout76",
+      "patch": "Gone Fission (S21)",
+      "reviews": 754,
+      "topics_ranked": 20,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        105,
+        120,
+        108
+      ],
+      "top3_labels": [
+        "money / years / bugs",
+        "bethesda / new / buy",
+        "fun / player / world"
+      ],
+      "top3_probability": [
+        0.985,
+        0.754,
+        0.519
+      ],
+      "volume_top3": [
+        105,
+        108,
+        120
+      ],
+      "volume_top1_thumbs_down_pct": 98.5,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.85
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.926
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.895
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.937
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "fallout76",
+      "patch": "Revamp (S22)",
+      "reviews": 1194,
+      "topics_ranked": 20,
+      "has_previous": true,
+      "trend_used": true,
+      "top3": [
+        110,
+        120,
+        114
+      ],
+      "top3_labels": [
+        "bethesda / account / support",
+        "bethesda / new / buy",
+        "bethesda / bugs / fix"
+      ],
+      "top3_probability": [
+        1.0,
+        0.606,
+        0.613
+      ],
+      "volume_top3": [
+        110,
+        108,
+        111
+      ],
+      "volume_top1_thumbs_down_pct": 96.2,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.828
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.899
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.821
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.923
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "fallout76",
+      "patch": "Burning Springs (S23)",
+      "reviews": 2442,
+      "topics_ranked": 20,
+      "has_previous": true,
+      "trend_used": true,
+      "top3": [
+        120,
+        115,
+        105
+      ],
+      "top3_labels": [
+        "bethesda / new / buy",
+        "pay / subscription / bethesda",
+        "money / years / bugs"
+      ],
+      "top3_probability": [
+        1.0,
+        1.0,
+        0.71
+      ],
+      "volume_top3": [
+        120,
+        105,
+        112
+      ],
+      "volume_top1_thumbs_down_pct": 96.6,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.878
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.934
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.931
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.995
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.968
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.987
+        }
+      }
+    },
+    {
+      "game": "fallout76",
+      "patch": "The Backwoods (S24)",
+      "reviews": 953,
+      "topics_ranked": 20,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        120,
+        105,
+        114
+      ],
+      "top3_labels": [
+        "bethesda / new / buy",
+        "money / years / bugs",
+        "bethesda / bugs / fix"
+      ],
+      "top3_probability": [
+        0.893,
+        0.582,
+        0.52
+      ],
+      "volume_top3": [
+        120,
+        114,
+        105
+      ],
+      "volume_top1_thumbs_down_pct": 93.5,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.863
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.958
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.947
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.955
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "fallout76",
+      "patch": "Infestations (S25)",
+      "reviews": 833,
+      "topics_ranked": 20,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        120,
+        108,
+        105
+      ],
+      "top3_labels": [
+        "bethesda / new / buy",
+        "fun / player / world",
+        "money / years / bugs"
+      ],
+      "top3_probability": [
+        0.743,
+        0.625,
+        0.462
+      ],
+      "volume_top3": [
+        108,
+        115,
+        120
+      ],
+      "volume_top1_thumbs_down_pct": 57.3,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.884
+        },
+        "reach x1.5": {
+          "top1_same": false,
+          "top3_overlap": 2,
+          "kendall_tau": 0.947
+        },
+        "severity x0.5": {
+          "top1_same": false,
+          "top3_overlap": 2,
+          "kendall_tau": 0.895
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.952
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "fallout76",
+      "patch": "The Slasher (S26)",
+      "reviews": 670,
+      "topics_ranked": 20,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        120,
+        112,
+        115
+      ],
+      "top3_labels": [
+        "bethesda / new / buy",
+        "feels / fun / story",
+        "pay / subscription / bethesda"
+      ],
+      "top3_probability": [
+        0.788,
+        0.526,
+        0.498
+      ],
+      "volume_top3": [
+        108,
+        112,
+        120
+      ],
+      "volume_top1_thumbs_down_pct": 45.7,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.871
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.902
+        },
+        "severity x0.5": {
+          "top1_same": false,
+          "top3_overlap": 2,
+          "kendall_tau": 0.85
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.945
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.995
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.995
+        }
+      }
+    },
+    {
+      "game": "fallout76",
+      "patch": "World Pets (S27)",
+      "reviews": 399,
+      "topics_ranked": 19,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        120,
+        116,
+        112
+      ],
+      "top3_labels": [
+        "bethesda / new / buy",
+        "fps / settings / runs",
+        "feels / fun / story"
+      ],
+      "top3_probability": [
+        0.784,
+        0.531,
+        0.479
+      ],
+      "volume_top3": [
+        120,
+        112,
+        116
+      ],
+      "volume_top1_thumbs_down_pct": 99.2,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.927
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.942
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.93
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.977
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "nomanssky",
+      "patch": "5.50 Worlds Part II",
+      "reviews": 751,
+      "topics_ranked": 14,
+      "has_previous": false,
+      "trend_used": false,
+      "top3": [
+        133,
+        129,
+        128
+      ],
+      "top3_labels": [
+        "ship / corvette / stuck",
+        "building / planet / ship",
+        "bugs / bug / issues"
+      ],
+      "top3_probability": [
+        0.69,
+        0.539,
+        0.489
+      ],
+      "volume_top3": [
+        132,
+        133,
+        128
+      ],
+      "volume_top1_thumbs_down_pct": 37.6,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": false,
+          "top3_overlap": 3,
+          "kendall_tau": 0.751
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.846
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.758
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.802
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "nomanssky",
+      "patch": "5.60 Relics",
+      "reviews": 377,
+      "topics_ranked": 7,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        132,
+        123,
+        131
+      ],
+      "top3_labels": [
+        "fun / life / feels",
+        "boring / tutorial / fun",
+        "years / great / bought"
+      ],
+      "top3_probability": [
+        0.558,
+        0.478,
+        0.414
+      ],
+      "volume_top3": [
+        131,
+        132,
+        136
+      ],
+      "volume_top1_thumbs_down_pct": 20.4,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": false,
+          "top3_overlap": 1,
+          "kendall_tau": -0.048
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.81
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.81
+        },
+        "severity x1.5": {
+          "top1_same": false,
+          "top3_overlap": 2,
+          "kendall_tau": 0.143
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "nomanssky",
+      "patch": "5.70 Beacon",
+      "reviews": 470,
+      "topics_ranked": 7,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        129,
+        136,
+        125
+      ],
+      "top3_labels": [
+        "building / planet / ship",
+        "space / planets / fun",
+        "space / planet / ship"
+      ],
+      "top3_probability": [
+        0.828,
+        0.688,
+        0.588
+      ],
+      "volume_top3": [
+        125,
+        129,
+        136
+      ],
+      "volume_top1_thumbs_down_pct": 18.0,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.619
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.905
+        },
+        "severity x0.5": {
+          "top1_same": false,
+          "top3_overlap": 3,
+          "kendall_tau": 0.81
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.683
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "nomanssky",
+      "patch": "6.00 Voyagers",
+      "reviews": 1558,
+      "topics_ranked": 15,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        133,
+        129,
+        130
+      ],
+      "top3_labels": [
+        "ship / corvette / stuck",
+        "building / planet / ship",
+        "controller / controls / mouse"
+      ],
+      "top3_probability": [
+        0.914,
+        0.876,
+        0.563
+      ],
+      "volume_top3": [
+        133,
+        129,
+        130
+      ],
+      "volume_top1_thumbs_down_pct": 80.7,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": false,
+          "top3_overlap": 3,
+          "kendall_tau": 0.867
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.886
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.842
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.943
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "nomanssky",
+      "patch": "6.10 Breach",
+      "reviews": 1531,
+      "topics_ranked": 14,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        136,
+        129,
+        128
+      ],
+      "top3_labels": [
+        "space / planets / fun",
+        "building / planet / ship",
+        "bugs / bug / issues"
+      ],
+      "top3_probability": [
+        0.997,
+        0.821,
+        0.517
+      ],
+      "volume_top3": [
+        136,
+        129,
+        134
+      ],
+      "volume_top1_thumbs_down_pct": 63.6,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.934
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.956
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.928
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "nomanssky",
+      "patch": "6.20 Remnant",
+      "reviews": 478,
+      "topics_ranked": 13,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        129,
+        128,
+        133
+      ],
+      "top3_labels": [
+        "building / planet / ship",
+        "bugs / bug / issues",
+        "ship / corvette / stuck"
+      ],
+      "top3_probability": [
+        0.943,
+        0.781,
+        0.491
+      ],
+      "volume_top3": [
+        129,
+        128,
+        133
+      ],
+      "volume_top1_thumbs_down_pct": 96.8,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.916
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.949
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.923
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "nomanssky",
+      "patch": "6.30 Xeno Arena",
+      "reviews": 367,
+      "topics_ranked": 9,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        132,
+        136,
+        129
+      ],
+      "top3_labels": [
+        "fun / life / feels",
+        "space / planets / fun",
+        "building / planet / ship"
+      ],
+      "top3_probability": [
+        0.96,
+        0.562,
+        0.52
+      ],
+      "volume_top3": [
+        132,
+        136,
+        134
+      ],
+      "volume_top1_thumbs_down_pct": 51.1,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.889
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.889
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "nomanssky",
+      "patch": "6.40 The Swarm",
+      "reviews": 730,
+      "topics_ranked": 13,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        129,
+        132,
+        135
+      ],
+      "top3_labels": [
+        "building / planet / ship",
+        "fun / life / feels",
+        "multiplayer / friends / friend"
+      ],
+      "top3_probability": [
+        0.749,
+        0.557,
+        0.5
+      ],
+      "volume_top3": [
+        132,
+        136,
+        129
+      ],
+      "volume_top1_thumbs_down_pct": 25.1,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.761
+        },
+        "reach x1.5": {
+          "top1_same": false,
+          "top3_overlap": 2,
+          "kendall_tau": 0.821
+        },
+        "severity x0.5": {
+          "top1_same": false,
+          "top3_overlap": 2,
+          "kendall_tau": 0.769
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.846
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "nomanssky",
+      "patch": "7.00 Cosmos",
+      "reviews": 883,
+      "topics_ranked": 14,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        128,
+        129,
+        123
+      ],
+      "top3_labels": [
+        "bugs / bug / issues",
+        "building / planet / ship",
+        "boring / tutorial / fun"
+      ],
+      "top3_probability": [
+        0.87,
+        0.619,
+        0.5
+      ],
+      "volume_top3": [
+        128,
+        131,
+        134
+      ],
+      "volume_top1_thumbs_down_pct": 75.1,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.692
+        },
+        "reach x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.912
+        },
+        "severity x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.802
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 0.758
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    },
+    {
+      "game": "nomanssky",
+      "patch": "7.10 Forsaken",
+      "reviews": 938,
+      "topics_ranked": 11,
+      "has_previous": true,
+      "trend_used": false,
+      "top3": [
+        129,
+        131,
+        136
+      ],
+      "top3_labels": [
+        "building / planet / ship",
+        "years / great / bought",
+        "space / planets / fun"
+      ],
+      "top3_probability": [
+        0.864,
+        0.776,
+        0.719
+      ],
+      "volume_top3": [
+        131,
+        136,
+        129
+      ],
+      "volume_top1_thumbs_down_pct": 9.0,
+      "perturb": {
+        "reach x0.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.782
+        },
+        "reach x1.5": {
+          "top1_same": false,
+          "top3_overlap": 3,
+          "kendall_tau": 0.855
+        },
+        "severity x0.5": {
+          "top1_same": false,
+          "top3_overlap": 3,
+          "kendall_tau": 0.782
+        },
+        "severity x1.5": {
+          "top1_same": true,
+          "top3_overlap": 2,
+          "kendall_tau": 0.917
+        },
+        "trend x0.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        },
+        "trend x1.5": {
+          "top1_same": true,
+          "top3_overlap": 3,
+          "kendall_tau": 1.0
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "./api/client.js";
 import ChatPanel from "./components/ChatPanel.jsx";
+import FixFirstPanel from "./components/FixFirstPanel.jsx";
 import ReportPanel from "./components/ReportPanel.jsx";
 import ReviewDrawer from "./components/ReviewDrawer.jsx";
 import SentimentByPatchChart from "./components/SentimentByPatchChart.jsx";
@@ -58,6 +59,7 @@ export default function App() {
         {/* key: a new game starts a fresh conversation, so context never leaks across games */}
         <ChatPanel key={slug} game={slug} gameName={game?.name} onCite={setReviewId} />
         <aside className="dashboard">
+          <FixFirstPanel key={slug} game={game} onCite={setReviewId} />
           <SentimentByPatchChart game={slug} />
           <ReportPanel game={game} />
         </aside>

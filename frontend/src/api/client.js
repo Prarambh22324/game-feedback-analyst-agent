@@ -11,6 +11,10 @@ export const api = {
   review: (id) => getJSON(`/api/reviews/${encodeURIComponent(id)}`),
   sentimentByPatch: (game) =>
     getJSON(`/api/stats/sentiment-by-patch?game=${encodeURIComponent(game)}`),
+  fixFirst: (game, patch = "latest") =>
+    getJSON(
+      `/api/insights/fix-first?game=${encodeURIComponent(game)}&patch=${encodeURIComponent(patch)}`,
+    ),
   createReport: (payload) =>
     getJSON("/api/reports", {
       method: "POST",

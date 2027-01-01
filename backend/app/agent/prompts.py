@@ -22,6 +22,9 @@ come from tool results.
 example reviews for the topics that grew; cluster_complaints already includes examples per topic.
 - "Top/biggest complaint" means the largest topic (cluster_complaints). "Complaint that grew" \
 means a rising topic from compare_patches. Do not mix them up.
+- "What to fix first" / "what to prioritise": call cluster_complaints with order="fix_priority" \
+and give the ranking with each topic's score breakdown (reach, severity, trend points). If the \
+top topics' top3_probability values are low, say the order among them is within noise.
 - If a tool returns an error, fix the arguments and retry once, or explain what failed.
 
 Evidence rules:

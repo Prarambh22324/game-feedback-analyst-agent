@@ -10,6 +10,8 @@
   --text-secondary: #666666;
   --series-1: #257de0;
   --series-1-soft: #cce3fd;
+  --series-2: #f47230;
+  --series-3: #00b894;
   --accent: #1b64be;
   --on-accent: #ffffff;
   --critical: #c62828;
@@ -32,6 +34,8 @@
     --text-secondary: #9c9c9c;
     --series-1: #338ced;
     --series-1-soft: #0e3d7e;
+    --series-2: #e76624;
+    --series-3: #00a888;
     --accent: #6aabf1;
     --on-accent: #0b1a2e; /* white on this light blue fails contrast */
     --critical: #ef6a6a;
@@ -210,3 +214,26 @@ button.cite-chip:hover { background: var(--accent); color: var(--on-accent); }
 .review-meta dd { margin: 0; }
 .review-text { white-space: pre-wrap; background: var(--surface-0); padding: 0.85rem; border-radius: 8px; }
 .drawer a { color: var(--accent); }
+
+/* fix-first panel */
+.fix-first .card-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.fix-first .card-head h3 { margin: 0; }
+.ff-legend { display: flex; gap: 0.9rem; list-style: none; padding: 0; margin: 0.4rem 0; font-size: 0.78rem; }
+.swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.3rem; vertical-align: -0.05rem; }
+.ff-list { list-style: none; padding: 0; margin: 0.25rem 0; display: flex; flex-direction: column; gap: 0.7rem; }
+.ff-row { position: relative; }
+.ff-line { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.85rem; }
+.ff-rank { font-weight: 700; width: 1.1rem; color: var(--text-secondary); }
+.ff-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ff-score { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ff-bar { display: flex; gap: 2px; height: 10px; margin: 0.25rem 0 0.2rem 1.6rem; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.ff-seg { display: block; height: 100%; }
+.ff-seg:last-child { border-radius: 0 4px 4px 0; }
+.ff-meta { font-size: 0.74rem; margin-left: 1.6rem; }
+.ff-examples { display: flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; margin: 0.25rem 0 0 1.6rem; font-size: 0.74rem; }
+.ff-tip {
+  position: absolute; right: 0; top: 1.4rem; z-index: 5; padding: 0.45rem 0.6rem; font-size: 0.75rem;
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 14px rgb(0 0 0 / 0.15);
+}
+.ff-table summary { cursor: pointer; font-size: 0.8rem; color: var(--accent); margin-top: 0.4rem; }
+.ff-table table { margin-top: 0.4rem; }
