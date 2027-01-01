@@ -74,7 +74,9 @@ class CompareInput(BaseModel):
     game: str = Field(..., description="Game slug or name.")
     patch_after: str = Field("latest", description="Newer patch (version, name or 'latest').")
     patch_before: str | None = Field(
-        None, description="Older patch. Omit to use the patch released just before patch_after."
+        None,
+        description="Usually omit: defaults to the patch released just before patch_after. "
+        "Set it only if the user names a specific older patch.",
     )
 
 
@@ -137,7 +139,13 @@ def _pick(patches: list[PatchRow], after_q: str, before_q: str | None) -> tuple[
     if before.id == after.id:
         raise ToolError("patch_before and patch_after are the same patch.")
     if before.released_at > after.released_at:
-        before, after = after, before  # keep the comparison chronological
+        # Not swapped silently: a swap once hid a model's mix-up and it then read the result
+        # backwards. An error makes the model fix its arguments.
+        raise ToolError(
+            f"patch_before {before.version!r} ({before.released_at.date()}) is newer than "
+            f"patch_after {after.version!r} ({after.released_at.date()}). Omit patch_before to "
+            "compare with the patch just before patch_after."
+        )
     return before, after
 
 

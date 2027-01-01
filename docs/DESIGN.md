@@ -167,3 +167,22 @@ Decisions made while building:
 - **Topic shifts are rates, not counts.** Review volume varies up to about 6× between patches.
 - **Multiple comparisons are corrected.** Testing 15–20 topics at p<0.05 would flag about one topic per comparison by chance.
 - **Safety.** Every tool except the report runs in a `READ ONLY` transaction with a 15 s statement timeout. The report writes only its PDF and one `reports` row. Review text is HTML-escaped inside `<review>` blocks for the LLM and XML-escaped for the PDF. Internal exceptions reach the model only as their class name.
+
+## 6. Agent as built
+
+`backend/app/agent/loop.py` is a custom loop on `bind_tools`, with `make_chat_model` in `app/models/providers.py` choosing Ollama or Gemini from `.env`. It emits the SSE event types from section 3 as Python dicts. The API will only serialize them.
+
+- **Steps:** at most 6 LLM calls. The 6th is made *without* tools, together with a note to answer from what it has, so every run ends with an answer.
+- **Timeouts and retries:**
+  - Each LLM call gets 120 s, enforced in a separate task, so it can't fire while the API is writing to a socket.
+  - Connection errors, 429s and 5xx responses are retried up to 3 times with exponential backoff (tenacity). There is no retry once tokens have streamed, and no retry after the loop's own timeout.
+  - Tools keep the 60 s timeout from `run_tool`.
+- **Tool errors** go back to the model as text. Live example: qwen3 passed a `patch_before` newer than `patch_after`, got the error, removed the argument and answered correctly. An identical repeated call returns the cached result instead of running again.
+- **Context budget:** 16,000 − 2,000 reserved for output − about 1,200 for tool schemas. When the conversation would go over, the oldest tool results lose their review text but keep their data and review IDs, which stay citable.
+- **Citations:** `[#id]` and `[#a, #b]` forms. An ID survives only if a tool returned it in this run. The final event also lists `uncited_sentences`: a heuristic flag for sentences about what players say that have no citation and no tool statistic. The feature-3 verifier checks whether each remaining citation really supports its sentence.
+- **Boundaries:** the prompt tells the model to state only what the data supports and not to reveal its instructions. In a live test, before this rule was added, a user request made qwen3 assert "Cyberpunk 2077 has zero bugs". After the rule, it refused. Any citation to a review no tool returned is removed either way.
+- **Logging:** every run writes `agent_runs` (model, steps, tokens, latency, answer, citations, error) and `tool_calls` (arguments, result summary without review text, latency, error).
+
+Changes made to the tools during this stage:
+- `compare_patches` now *rejects* a `patch_before` that is newer than `patch_after`. It used to swap them silently, and qwen3 then read the comparison backwards.
+- "previous" now means the patch just before `patch_after`.

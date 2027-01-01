@@ -244,15 +244,16 @@ async def test_compare_latest_vs_previous(ctx):
     assert set(server.example_ids) <= set(res.review_ids())
 
 
-async def test_compare_rejects_same_patch_and_orders_chronologically(ctx):
+async def test_compare_rejects_same_or_reversed_patches(ctx):
     out = await run_tool(
         ctx, "compare_patches", {"game": "g1", "patch_after": "1.0", "patch_before": "1.0"}
     )
     assert "same patch" in out.error
-    res = await compare_patches(
-        ctx, CompareInput(game="g1", patch_after="1.0", patch_before="big update")
+    # regression: a silent swap once let the model read a comparison backwards
+    out = await run_tool(
+        ctx, "compare_patches", {"game": "g1", "patch_after": "1.0", "patch_before": "big update"}
     )
-    assert (res.before.patch, res.after.patch) == ("1.0", "1.1 Big Update")
+    assert "is newer than patch_after" in out.error and "Omit patch_before" in out.error
 
 
 # ---------------------------------------------------------------- report
