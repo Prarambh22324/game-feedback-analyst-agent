@@ -1,0 +1,604 @@
+"""Run the evaluation and write results (see data/eval/README.md for the input files).
+
+    uv run python -m scripts.evaluate search      # precision@5 for semantic, keyword, hybrid
+    uv run python -m scripts.evaluate sentiment   # classifier vs labels, thumbs as baseline
+    uv run python -m scripts.evaluate agent       # 50 questions through the real agent
+    uv run python -m scripts.evaluate citations   # score the labelled citation sheet
+
+Every subcommand prints a summary and writes a JSON file to backend/eval/results/. Nothing
+here changes the test files, and no threshold is tuned against them: the numbers are reported
+as they come out.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import csv
+import json
+import math
+import os
+import random
+import re
+import sys
+import time
+from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
+
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
+
+from pydantic import ValidationError  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+
+from app.config import get_settings  # noqa: E402
+from app.db.session import get_engine, get_sessionmaker  # noqa: E402
+from app.tools.base import ToolContext, ToolError, resolve_game, resolve_patch  # noqa: E402
+from app.tools.registry import TOOLS  # noqa: E402
+
+EVAL_DIR = get_settings().data_dir / "eval"
+SHEETS = EVAL_DIR / "sheets"
+OUT_DIR = Path(__file__).resolve().parents[1] / "eval" / "results"
+MODES = ("semantic", "keyword", "hybrid")
+CLASSES = ("negative", "neutral", "positive")
+PATCH_KEYS = {"patch", "patch_after", "patch_before"}
+BOOT = 10_000
+SEED = 20270101
+
+
+def stamp() -> str:
+    return datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+
+
+def write_result(name: str, payload: dict) -> Path:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    path = OUT_DIR / f"{name}_{stamp()}.json"
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), "utf-8")
+    return path
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    return [json.loads(x) for x in path.read_text("utf-8").splitlines() if x.strip()]
+
+
+def read_csv(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+# ---------------------------------------------------------------- statistics
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson score interval for a proportion (behaves well near 0 and 1)."""
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (round(c - h, 4), round(c + h, 4))
+
+
+def bootstrap_ci(items: list, stat, n: int = BOOT, seed: int = SEED) -> tuple[float, float]:
+    """Percentile bootstrap: resample items with replacement, recompute stat."""
+    rng = random.Random(seed)
+    vals = sorted(stat([rng.choice(items) for _ in items]) for _ in range(n))
+    return (round(vals[int(0.025 * n)], 4), round(vals[int(0.975 * n) - 1], 4))
+
+
+def classification(pairs: list[tuple[str, str]]) -> dict:
+    """pairs = (gold, predicted). Accuracy, per-class P/R/F1, macro-F1, confusion matrix."""
+    n = len(pairs)
+    correct = sum(g == p for g, p in pairs)
+    per = {}
+    for c in CLASSES:
+        tp = sum(g == c and p == c for g, p in pairs)
+        fp = sum(g != c and p == c for g, p in pairs)
+        fn = sum(g == c and p != c for g, p in pairs)
+        prec = tp / (tp + fp) if tp + fp else 0.0
+        rec = tp / (tp + fn) if tp + fn else 0.0
+        f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+        per[c] = {
+            "support": tp + fn,
+            "predicted": tp + fp,
+            "precision": round(prec, 4),
+            "recall": round(rec, 4),
+            "recall_ci95": wilson(tp, tp + fn),
+            "f1": round(f1, 4),
+        }
+    confusion = {g: {p: sum(a == g and b == p for a, b in pairs) for p in CLASSES} for g in CLASSES}
+    return {
+        "n": n,
+        "accuracy": round(correct / n, 4),
+        "accuracy_ci95": wilson(correct, n),
+        "macro_f1": round(macro_f1(pairs), 4),
+        "macro_f1_ci95": bootstrap_ci(pairs, macro_f1),
+        "per_class": per,
+        "confusion_gold_by_predicted": confusion,
+    }
+
+
+def macro_f1(pairs: list[tuple[str, str]]) -> float:
+    total = 0.0
+    for c in CLASSES:
+        tp = sum(g == c and p == c for g, p in pairs)
+        fp = sum(g != c and p == c for g, p in pairs)
+        fn = sum(g == c and p != c for g, p in pairs)
+        total += 2 * tp / (2 * tp + fp + fn) if tp + fp + fn else 0.0
+    return total / len(CLASSES)
+
+
+# ---------------------------------------------------------------- search
+
+
+async def eval_search() -> None:
+    from app.models.embeddings import Embedder
+    from app.tools.search import SearchInput, search_reviews
+
+    queries = read_jsonl(EVAL_DIR / "search_queries.jsonl")
+    labels: dict[tuple[str, int], int] = {
+        (r["query_id"], int(r["review_id"])): int(r["relevant"])
+        for r in read_csv(EVAL_DIR / "search_labels.csv")
+    }
+    s = get_settings()
+    ctx = ToolContext(
+        sessionmaker=get_sessionmaker(),
+        settings=s,
+        embedder=Embedder(s.embed_model, s.ml_device, s.ml_batch_size),
+    )
+    per_query = []
+    for q in queries:
+        row = {"id": q["id"], "query": q["query"], "game": q.get("game")}
+        for mode in MODES:
+            # k=10, exactly as the judging pool was built; P@5 reads the first five.
+            args = SearchInput(query=q["query"], game=q.get("game"), k=10, **q.get("filters", {}))
+            ids = [r.review_id for r in (await search_reviews(ctx, args, mode=mode)).reviews]
+            judged = [labels.get((q["id"], i)) for i in ids]
+            unjudged = sum(j is None for j in judged[:10])
+            rel = [j or 0 for j in judged]  # unjudged counts as not relevant
+            row[mode] = {
+                "p@5": sum(rel[:5]) / 5,
+                "p@10": sum(rel[:10]) / 10,
+                "unjudged_in_top10": unjudged,
+                "top5": ids[:5],
+            }
+        per_query.append(row)
+
+    summary = {}
+    for mode in MODES:
+        p5 = [r[mode]["p@5"] for r in per_query]
+        p10 = [r[mode]["p@10"] for r in per_query]
+        summary[mode] = {
+            "mean_p@5": round(sum(p5) / len(p5), 4),
+            "p@5_ci95": bootstrap_ci(p5, lambda xs: sum(xs) / len(xs)),
+            "mean_p@10": round(sum(p10) / len(p10), 4),
+            "unjudged_in_top10": sum(r[mode]["unjudged_in_top10"] for r in per_query),
+        }
+    paired = {}
+    for a, b in (("hybrid", "semantic"), ("hybrid", "keyword"), ("semantic", "keyword")):
+        diffs = [r[a]["p@5"] - r[b]["p@5"] for r in per_query]
+        paired[f"{a}_vs_{b}"] = {
+            "wins": sum(d > 0 for d in diffs),
+            "ties": sum(d == 0 for d in diffs),
+            "losses": sum(d < 0 for d in diffs),
+            "mean_diff": round(sum(diffs) / len(diffs), 4),
+            "mean_diff_ci95": bootstrap_ci(diffs, lambda xs: sum(xs) / len(xs)),
+        }
+    best = max(MODES, key=lambda m: summary[m]["mean_p@5"])
+    payload = {
+        "kind": "search",
+        "created_at": datetime.now(UTC).isoformat(),
+        "n_queries": len(per_query),
+        "summary": summary,
+        "paired": paired,
+        "best_mode_by_mean_p@5": best,
+        "per_query": per_query,
+    }
+    path = write_result("search", payload)
+
+    print(f"{'mode':<10}{'P@5':>7}  {'95% CI':<16}{'P@10':>7}  unjudged")
+    for m in MODES:
+        x = summary[m]
+        ci = f"[{x['p@5_ci95'][0]:.2f}, {x['p@5_ci95'][1]:.2f}]"
+        print(
+            f"{m:<10}{x['mean_p@5']:>7.3f}  {ci:<16}{x['mean_p@10']:>7.3f}  "
+            f"{x['unjudged_in_top10']}"
+        )
+    for k, v in paired.items():
+        ci = f"[{v['mean_diff_ci95'][0]:+.2f}, {v['mean_diff_ci95'][1]:+.2f}]"
+        print(
+            f"{k:<22} W/T/L {v['wins']}/{v['ties']}/{v['losses']}  "
+            f"mean diff {v['mean_diff']:+.3f} {ci}"
+        )
+    print(f"\nbest by mean P@5: {best}\nwrote {path}")
+
+
+# ---------------------------------------------------------------- sentiment
+
+
+async def eval_sentiment() -> None:
+    gold = {int(r["review_id"]): r["label"] for r in read_csv(EVAL_DIR / "sentiment_labels.csv")}
+    async with get_sessionmaker()() as session:
+        rows = (
+            await session.execute(
+                text(
+                    "SELECT r.review_id, g.slug, r.sentiment_label, r.voted_up FROM reviews r "
+                    "JOIN games g ON g.id = r.game_id WHERE r.review_id = ANY(:ids)"
+                ),
+                {"ids": list(gold)},
+            )
+        ).all()
+    found = {r.review_id: r for r in rows}
+    missing = sorted(set(gold) - set(found))
+    if missing:
+        sys.exit(f"{len(missing)} labelled reviews are not in the database: {missing[:5]}")
+    model = [(gold[i], found[i].sentiment_label) for i in gold]
+    thumbs = [(gold[i], "positive" if found[i].voted_up else "negative") for i in gold]
+    # Secondary view: only the reviews labelled negative or positive, where thumbs can be right.
+    polar = [i for i in gold if gold[i] != "neutral"]
+    binary = {
+        "n": len(polar),
+        "model_accuracy": round(
+            sum(found[i].sentiment_label == gold[i] for i in polar) / len(polar), 4
+        ),
+        "thumbs_accuracy": round(
+            sum(("positive" if found[i].voted_up else "negative") == gold[i] for i in polar)
+            / len(polar),
+            4,
+        ),
+    }
+    per_game = {}
+    for g in sorted({r.slug for r in rows}):
+        sub = [(gold[i], found[i].sentiment_label) for i in gold if found[i].slug == g]
+        per_game[g] = {"n": len(sub), "accuracy": round(sum(a == b for a, b in sub) / len(sub), 4)}
+    payload = {
+        "kind": "sentiment",
+        "created_at": datetime.now(UTC).isoformat(),
+        "model": get_settings().sentiment_model,
+        "gold_distribution": dict(Counter(gold.values())),
+        "classifier": classification(model),
+        "thumbs_baseline": classification(thumbs),
+        "polar_only": binary,
+        "classifier_per_game": per_game,
+        "note": "Thumbs baseline maps up->positive, down->negative, so it never predicts neutral.",
+    }
+    path = write_result("sentiment", payload)
+    for name in ("classifier", "thumbs_baseline"):
+        x = payload[name]
+        print(
+            f"\n{name}: accuracy {x['accuracy']:.3f} {x['accuracy_ci95']}  "
+            f"macro-F1 {x['macro_f1']:.3f} {x['macro_f1_ci95']}"
+        )
+        for c in CLASSES:
+            p = x["per_class"][c]
+            print(
+                f"  {c:<9} n={p['support']:<4} P={p['precision']:.2f} R={p['recall']:.2f} "
+                f"F1={p['f1']:.2f}"
+            )
+        print("  confusion (rows gold, cols predicted):", x["confusion_gold_by_predicted"])
+    print(f"\npolar only: {binary}\nper game: {per_game}\nwrote {path}")
+
+
+# ---------------------------------------------------------------- agent
+
+
+async def args_match(session, tool: str, expected: dict, actual: dict) -> bool:
+    """True if every expected key matches the call, comparing games and patches after
+    resolution (so "S23" and "Burning Springs (S23)" are the same patch)."""
+    try:
+        parsed = TOOLS[tool].input_model.model_validate(actual).model_dump()
+    except ValidationError:
+        return False
+    game = None
+    if parsed.get("game"):
+        try:
+            game = await resolve_game(session, parsed["game"])
+        except ToolError:
+            return False
+    for key, want in expected.items():
+        got = parsed.get(key)
+        if key == "game":
+            try:
+                if game is None or (await resolve_game(session, want)).id != game.id:
+                    return False
+            except ToolError:
+                return False
+        elif key in PATCH_KEYS:
+            if game is None or got is None:
+                return False
+            try:
+                a = await resolve_patch(session, game, got)
+                b = await resolve_patch(session, game, want)
+            except ToolError:
+                return False
+            if a.id != b.id:
+                return False
+        elif isinstance(want, str):
+            if not isinstance(got, str) or got.strip().lower() != want.strip().lower():
+                return False
+        elif got != want:
+            return False
+    return True
+
+
+def args_valid(tool: str, args: dict) -> bool:
+    spec = TOOLS.get(tool)
+    if spec is None:
+        return False
+    try:
+        spec.input_model.model_validate(args)
+        return True
+    except ValidationError:
+        return False
+
+
+async def eval_agent(limit: int | None, only: set[str] | None) -> None:
+    from app.agent.loop import Agent
+    from app.models.embeddings import Embedder
+    from app.models.providers import make_chat_model
+
+    s = get_settings()
+    queries = read_jsonl(EVAL_DIR / "test_queries.jsonl")
+    if only:
+        queries = [q for q in queries if q["id"] in only]
+    if limit:
+        queries = queries[:limit]
+    embedder = Embedder(s.embed_model, s.ml_device, s.ml_batch_size)
+    await asyncio.to_thread(embedder.embed_query, "warm up")
+    ctx = ToolContext(sessionmaker=get_sessionmaker(), settings=s, embedder=embedder)
+    agent = Agent(ctx, make_chat_model(s), provider=s.llm_provider, model=s.llm_model)
+
+    results = []
+    for q in queries:
+        calls: list[dict] = []
+        final, error, run_id = None, None, None
+        t0 = time.perf_counter()
+        async for ev in agent.run(q["question"], source="eval"):
+            t = ev["type"]
+            if t == "run_started":
+                run_id = ev["run_id"]
+            elif t == "tool_call_start":
+                calls.append({"step": ev["step"], "tool": ev["tool"], "args": ev["args"]})
+            elif t == "tool_call_end":
+                calls[-1]["error"] = ev["error"]
+                calls[-1]["review_ids"] = (ev["summary"] or {}).get("review_ids", [])
+            elif t == "final":
+                final = ev
+            elif t == "error":
+                error = ev["message"]
+        wall_ms = round((time.perf_counter() - t0) * 1000)
+
+        expected = set(q["expected_tools"])
+        allowed = expected | set(q.get("acceptable_tools", []))
+        called = [c["tool"] for c in calls]
+        distinct = set(called)
+        exp_args = q.get("expected_args", {})
+        arg_hits = {}
+        async with get_sessionmaker()() as session:
+            for tool, want in exp_args.items():
+                hits = [
+                    await args_match(session, tool, want, c["args"])
+                    for c in calls
+                    if c["tool"] == tool
+                ]
+                arg_hits[tool] = any(hits)
+        score = {
+            "exact": distinct - set(q.get("acceptable_tools", [])) == expected
+            and distinct <= allowed,
+            "covered": expected <= distinct,
+            "first": (called[0] in expected) if called else not expected,
+            "no_unexpected": distinct <= allowed,
+            "args_valid": all(args_valid(c["tool"], c["args"]) for c in calls),
+            "expected_args": all(arg_hits.values()) if exp_args else None,
+            "tool_errors": sum(bool(c.get("error")) for c in calls),
+        }
+        usage = (final or {}).get("usage", {})
+        results.append(
+            {
+                "id": q["id"],
+                "type": q["type"],
+                "question": q["question"],
+                "expected_tools": sorted(expected),
+                "acceptable_tools": sorted(q.get("acceptable_tools", [])),
+                "calls": calls,
+                "score": score,
+                "expected_args_detail": arg_hits,
+                "answer": (final or {}).get("answer"),
+                "citations": (final or {}).get("citations"),
+                "error": error,
+                "run_id": run_id,
+                "latency_ms": usage.get("latency_ms", wall_ms),
+                "steps": usage.get("steps"),
+                "prompt_tokens": usage.get("prompt_tokens"),
+                "completion_tokens": usage.get("completion_tokens"),
+            }
+        )
+        flag = "ok " if score["exact"] else ("cov" if score["covered"] else "MISS")
+        print(
+            f"{q['id']} [{q['type']:<6}] {flag} {wall_ms / 1000:6.1f}s  "
+            f"called={called} expected={sorted(expected)}" + (f"  ERROR {error}" if error else ""),
+            flush=True,
+        )
+
+    summary = summarise_agent(results)
+    payload = {
+        "kind": "agent",
+        "created_at": datetime.now(UTC).isoformat(),
+        "provider": s.llm_provider,
+        "model": s.llm_model,
+        "num_ctx": s.llm_num_ctx,
+        "search_mode": s.search_mode,
+        "queries_file_sha256": sha256(EVAL_DIR / "test_queries.jsonl"),
+        "summary": summary,
+        "results": results,
+    }
+    path = write_result("agent", payload)
+    print_agent_summary(summary)
+    print(f"wrote {path}")
+    n = await write_citation_sheet(results, path.stem)
+    if n:
+        print(f"wrote {n} citation rows to {SHEETS / (path.stem + '_citations.csv')}")
+
+
+def sha256(path: Path) -> str:
+    import hashlib
+
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def summarise_agent(results: list[dict]) -> dict:
+    def rate(rows, key):
+        vals = [r["score"][key] for r in rows if r["score"][key] is not None]
+        k = sum(bool(v) for v in vals)
+        return {
+            "k": k,
+            "n": len(vals),
+            "rate": round(k / len(vals), 4) if vals else None,
+            "ci95": wilson(k, len(vals)),
+        }
+
+    by_type = {}
+    for t in ("single", "multi", "none"):
+        rows = [r for r in results if r["type"] == t]
+        if rows:
+            by_type[t] = {k: rate(rows, k) for k in ("exact", "covered", "first")}
+    lat = sorted(r["latency_ms"] for r in results)
+    done = [r for r in results if not r["error"]]
+    kept = sum(len((r["citations"] or {}).get("kept", [])) for r in results)
+    removed = sum(len((r["citations"] or {}).get("removed", [])) for r in results)
+    uncited = sum(len((r["citations"] or {}).get("uncited_sentences", [])) for r in results)
+    return {
+        "n": len(results),
+        **{
+            k: rate(results, k)
+            for k in ("exact", "covered", "first", "no_unexpected", "args_valid", "expected_args")
+        },
+        "by_type": by_type,
+        "runs_with_error": len(results) - len(done),
+        "tool_errors": sum(r["score"]["tool_errors"] for r in results),
+        "latency_ms": {
+            "median": lat[len(lat) // 2] if lat else None,
+            "p90": lat[min(len(lat) - 1, int(0.9 * len(lat)))] if lat else None,
+            "max": lat[-1] if lat else None,
+        },
+        "tokens": {
+            "prompt_total": sum(r["prompt_tokens"] or 0 for r in results),
+            "completion_total": sum(r["completion_tokens"] or 0 for r in results),
+        },
+        "citations": {"kept": kept, "removed_invalid": removed, "uncited_sentences": uncited},
+    }
+
+
+def print_agent_summary(s: dict) -> None:
+    print(f"\nn={s['n']}")
+    for k in ("exact", "covered", "first", "no_unexpected", "args_valid", "expected_args"):
+        x = s[k]
+        if x["n"]:
+            print(f"  {k:<14} {x['k']}/{x['n']} = {x['rate']:.2f}  95% CI {x['ci95']}")
+    for t, v in s["by_type"].items():
+        print(
+            f"  {t:<7} exact {v['exact']['k']}/{v['exact']['n']}  "
+            f"covered {v['covered']['k']}/{v['covered']['n']}  "
+            f"first {v['first']['k']}/{v['first']['n']}"
+        )
+    print(f"  runs with error {s['runs_with_error']}, tool errors {s['tool_errors']}")
+    print(f"  latency {s['latency_ms']}  tokens {s['tokens']}  citations {s['citations']}")
+
+
+SENT_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
+CITE = re.compile(r"\[#(\d+)\]")
+
+
+async def write_citation_sheet(results: list[dict], stem: str) -> int:
+    """One row per (sentence, cited review) for hand checking. Holds review text, so it goes
+    to the gitignored sheets folder; `citations` scores it once `supports` is filled in."""
+    pairs = []
+    for r in results:
+        for sent in SENT_SPLIT.split(r["answer"] or ""):
+            for rid in dict.fromkeys(int(x) for x in CITE.findall(sent)):
+                pairs.append((r["id"], r["run_id"], sent.strip(), rid))
+    if not pairs:
+        return 0
+    async with get_sessionmaker()() as session:
+        rows = await session.execute(
+            text("SELECT review_id, text FROM reviews WHERE review_id = ANY(:ids)"),
+            {"ids": sorted({p[3] for p in pairs})},
+        )
+        texts = {r.review_id: re.sub(r"\s+", " ", r.text)[:1200] for r in rows}
+    SHEETS.mkdir(parents=True, exist_ok=True)
+    with (SHEETS / f"{stem}_citations.csv").open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["query_id", "run_id", "sentence", "review_id", "review_text", "supports"])
+        for qid, run_id, sent, rid in pairs:
+            w.writerow([qid, run_id, sent, rid, texts.get(rid, ""), ""])
+    return len(pairs)
+
+
+# ---------------------------------------------------------------- citations
+
+
+def eval_citations(sheet: Path) -> None:
+    rows = read_csv(sheet)
+    bad = [r for r in rows if r["supports"].strip() not in ("0", "1", "")]
+    if bad:
+        sys.exit(f"'supports' must be 1, 0 or blank; bad rows: {[r['review_id'] for r in bad]}")
+    done = [r for r in rows if r["supports"].strip()]
+    k = sum(r["supports"].strip() == "1" for r in done)
+    by_q: dict[str, list[int]] = {}
+    for r in done:
+        by_q.setdefault(r["query_id"], []).append(int(r["supports"]))
+    payload = {
+        "kind": "citations",
+        "created_at": datetime.now(UTC).isoformat(),
+        "sheet": sheet.name,
+        "n_rows": len(rows),
+        "n_judged": len(done),
+        "supported": k,
+        "accuracy": round(k / len(done), 4) if done else None,
+        "accuracy_ci95": wilson(k, len(done)),
+        "per_query": {q: {"n": len(v), "supported": sum(v)} for q, v in sorted(by_q.items())},
+        "unsupported": [
+            {"query_id": r["query_id"], "review_id": int(r["review_id"]), "sentence": r["sentence"]}
+            for r in done
+            if r["supports"].strip() == "0"
+        ],
+    }
+    path = write_result("citations", payload)
+    print(
+        f"citation accuracy {k}/{len(done)} = {payload['accuracy']}  "
+        f"95% CI {payload['accuracy_ci95']}\nwrote {path}"
+    )
+
+
+# ---------------------------------------------------------------- main
+
+
+async def main(a: argparse.Namespace) -> None:
+    try:
+        if a.cmd == "search":
+            await eval_search()
+        elif a.cmd == "sentiment":
+            await eval_sentiment()
+        elif a.cmd == "agent":
+            await eval_agent(a.limit, set(a.only.split(",")) if a.only else None)
+        elif a.cmd == "citations":
+            eval_citations(Path(a.sheet))
+    finally:
+        await get_engine().dispose()
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("search")
+    sub.add_parser("sentiment")
+    ag = sub.add_parser("agent")
+    ag.add_argument("--limit", type=int)
+    ag.add_argument("--only", help="comma-separated query ids, e.g. q01,q07")
+    ci = sub.add_parser("citations")
+    ci.add_argument("sheet")
+    asyncio.run(main(p.parse_args()))

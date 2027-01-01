@@ -1,0 +1,20 @@
+{"id": "s01", "query": "stash limit", "game": "fallout76"}
+{"id": "s02", "query": "I can't keep all my loot because there is no space", "game": "fallout76"}
+{"id": "s03", "query": "disconnected from server during events", "game": "fallout76"}
+{"id": "s04", "query": "paying monthly for private worlds and scrap box", "game": "fallout76"}
+{"id": "s05", "query": "ghouls playable character", "game": "fallout76"}
+{"id": "s06", "query": "the game kept crashing after the update", "game": "fallout76", "filters": {"date_from": "2026-06-01"}}
+{"id": "s07", "query": "corvette building", "game": "nomanssky"}
+{"id": "s08", "query": "flying the ship with mouse and keyboard feels wrong", "game": "nomanssky"}
+{"id": "s09", "query": "lost my save file", "game": "nomanssky"}
+{"id": "s10", "query": "multiplayer friends cannot join my game", "game": "nomanssky"}
+{"id": "s11", "query": "repetitive grind gathering resources", "game": "nomanssky"}
+{"id": "s12", "query": "developers kept updating the game for free", "game": "nomanssky"}
+{"id": "s13", "query": "driving and vehicle handling", "game": "cyberpunk2077"}
+{"id": "s14", "query": "police wanted system", "game": "cyberpunk2077"}
+{"id": "s15", "query": "Phantom Liberty expansion story", "game": "cyberpunk2077"}
+{"id": "s16", "query": "game is much better than at launch", "game": "cyberpunk2077"}
+{"id": "s17", "query": "stuttering and low fps on my pc", "game": "cyberpunk2077"}
+{"id": "s18", "query": "the ending made me cry", "game": "cyberpunk2077"}
+{"id": "s19", "query": "microtransactions and greedy monetization", "game": null}
+{"id": "s20", "query": "great game to play with friends", "game": null, "filters": {"recommended": true}}

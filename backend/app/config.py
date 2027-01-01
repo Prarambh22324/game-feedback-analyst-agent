@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     max_reviews_per_llm_call: int = 15
 
     # Tools
-    search_mode: str = "hybrid"  # semantic | keyword | hybrid; set from the search comparison
+    search_mode: str = "semantic"  # semantic | keyword | hybrid; semantic won P@5 (eval/results)
     reports_dir: Path = REPO_ROOT / "reports_out"
 
     # API

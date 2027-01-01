@@ -1,0 +1,265 @@
+query_id,run_id,sentence,review_id,supports
+q01,6c021732-3249-4ee5-850f-10fa376edfd5,"- A few players find the subscription useful for managing inventory and accessing exclusive items, with one stating, ""Fallout 1st is optional, for those who still not understand sorting out loots or have difficulty with inventory management"" [#208306985].",208306985,1
+q01,6c021732-3249-4ee5-850f-10fa376edfd5,"- However, many players criticize the subscription as a mandatory cost, with one review stating, ""Fallout 1st is not an optional subscription, its a REQUIREMENT"" [#242933681].",242933681,1
+q01,6c021732-3249-4ee5-850f-10fa376edfd5,"Another player comments, ""This entire game is made to try and get you to purchase their Fallout 1st monthly subscription"" [#227677404].",227677404,1
+q01,6c021732-3249-4ee5-850f-10fa376edfd5,"- Some players express frustration over the subscription's impact on gameplay, with one noting, ""If you don't have Fallout 1st, all of your storage capacity goes towards housing your junk, and leaves little room for other supplies"" [#242933681].",242933681,1
+q02,52125c2e-2735-4aac-995d-7c86b437a00f,"The issue is frequently mentioned in reviews, with several players experiencing nausea from autozooming during mining, harsh depth of field, and disorienting camera movements [#187956262][#201996267][#186831822].",187956262,1
+q02,52125c2e-2735-4aac-995d-7c86b437a00f,"The issue is frequently mentioned in reviews, with several players experiencing nausea from autozooming during mining, harsh depth of field, and disorienting camera movements [#187956262][#201996267][#186831822].",201996267,1
+q02,52125c2e-2735-4aac-995d-7c86b437a00f,"The issue is frequently mentioned in reviews, with several players experiencing nausea from autozooming during mining, harsh depth of field, and disorienting camera movements [#187956262][#201996267][#186831822].",186831822,1
+q02,52125c2e-2735-4aac-995d-7c86b437a00f,Some players also mention rapid flashing lights and high-pitched noises contributing to motion sickness [#188242166].,188242166,1
+q02,52125c2e-2735-4aac-995d-7c86b437a00f,A few players note that the issue is severe enough to make the game unplayable for them [#188242166][#207532634].,188242166,1
+q02,52125c2e-2735-4aac-995d-7c86b437a00f,A few players note that the issue is severe enough to make the game unplayable for them [#188242166][#207532634].,207532634,1
+q03,6aa5ab39-3e7a-49c3-8a5c-7c835b9d7208,"For example, one player noted, ""npc's overreact too much and the cops don't let go 10/10 game"" [#186335265].",186335265,1
+q03,6aa5ab39-3e7a-49c3-8a5c-7c835b9d7208,"Fix your game."" [#202284938].",202284938,1
+q03,6aa5ab39-3e7a-49c3-8a5c-7c835b9d7208,"Additionally, some players have criticized the realism of the police interactions, stating, ""this game is very realistic in the sense that if you get close to a cop they'll just shoot you"" [#239089055].",239089055,1
+q04,b5b7165e-ed9a-411b-abaf-8d421f1e8304,"- ""Great base building and space exploration"" [#203674252].",203674252,1
+q04,b5b7165e-ed9a-411b-abaf-8d421f1e8304,"- ""If you are looking for a base building space exploration game then this is it!"" [#211022394].",211022394,1
+q04,b5b7165e-ed9a-411b-abaf-8d421f1e8304,"- ""Peak exploration peak base building peak graphics"" [#210768363].",210768363,1
+q04,b5b7165e-ed9a-411b-abaf-8d421f1e8304,"These reviews indicate that base building is a significant draw for many players, though some still mention ongoing issues with their bases being unfinished [#217004157].",217004157,0
+q05,b2fc3952-ddff-40ae-9123-1fd9f55372d7,"- ""WHAT THE HECK IS WRONG WITH THE DRIVING???"" [#244928072]",244928072,1
+q05,b2fc3952-ddff-40ae-9123-1fd9f55372d7,"- ""The driving is horrible."" [#216276730]",216276730,1
+q05,b2fc3952-ddff-40ae-9123-1fd9f55372d7,"- ""Driving mechanics still suck."" [#196124792]",196124792,1
+q05,b2fc3952-ddff-40ae-9123-1fd9f55372d7,"- ""The handling of most cars in game are incredibly frustrating."" [#206334254]",206334254,1
+q05,b2fc3952-ddff-40ae-9123-1fd9f55372d7,"- ""Bad car control (awful driving)"" [#189941764]",189941764,1
+q05,b2fc3952-ddff-40ae-9123-1fd9f55372d7,"- ""Bad driving"" [#214470725]",214470725,1
+q06,26e64c26-c469-408a-a742-e1a19e734483,Players report frequent crashes on startup for Fallout 76 in December 2026 [#243019361][#243084725][#243246347].,243019361,1
+q06,26e64c26-c469-408a-a742-e1a19e734483,Players report frequent crashes on startup for Fallout 76 in December 2026 [#243019361][#243084725][#243246347].,243084725,1
+q06,26e64c26-c469-408a-a742-e1a19e734483,Players report frequent crashes on startup for Fallout 76 in December 2026 [#243019361][#243084725][#243246347].,243246347,0
+q06,26e64c26-c469-408a-a742-e1a19e734483,"Many users, including those with high-end PCs, experience the game crashing immediately upon launch [#243019361][#243084725].",243019361,1
+q06,26e64c26-c469-408a-a742-e1a19e734483,"Many users, including those with high-end PCs, experience the game crashing immediately upon launch [#243019361][#243084725].",243084725,1
+q06,26e64c26-c469-408a-a742-e1a19e734483,Some users mention that the game crashes so frequently that they have to restart their computers to play [#244876369].,244876369,1
+q06,26e64c26-c469-408a-a742-e1a19e734483,"Additionally, some users note that the game crashes even after a long time of not playing, indicating a persistent issue [#244880203].",244880203,1
+q07,3e8e7df2-3ee5-43cd-8493-c91403de533c,"The most significant drop in recommendations occurs in **Burning Springs (S23)**, where the percentage of recommended reviews drops to 56.6%, likely due to player dissatisfaction with the game's progression and storage system [#213890050][#239798198].",213890050,1
+q07,3e8e7df2-3ee5-43cd-8493-c91403de533c,"The most significant drop in recommendations occurs in **Burning Springs (S23)**, where the percentage of recommended reviews drops to 56.6%, likely due to player dissatisfaction with the game's progression and storage system [#213890050][#239798198].",239798198,0
+q07,3e8e7df2-3ee5-43cd-8493-c91403de533c,"The decline in recommendations in **World Pets (S27)** is also notable, with only 47.6% of reviews recommending the game, possibly due to ongoing issues with the game's monetization and storage system [#239798198].",239798198,0
+q09,309274a4-6fd1-4dea-81c1-6928484c4bb2,"Some players express disappointment with the game's RPG elements, stating that choices don't significantly impact the story [#236238244], and others criticize the gameplay mechanics, such as the melee system and gunplay [#240347761].",236238244,1
+q09,309274a4-6fd1-4dea-81c1-6928484c4bb2,"Some players express disappointment with the game's RPG elements, stating that choices don't significantly impact the story [#236238244], and others criticize the gameplay mechanics, such as the melee system and gunplay [#240347761].",240347761,1
+q09,309274a4-6fd1-4dea-81c1-6928484c4bb2,"A few players also mention issues like the contract requiring them to sign before playing, which they find frustrating [#200253788].",200253788,1
+q09,309274a4-6fd1-4dea-81c1-6928484c4bb2,"Despite these criticisms, many players praise the game's visuals, atmosphere, and story, calling it a ""stunning game"" and a ""redemption arc in gaming"" [#213030057].",213030057,1
+q10,ed8f2cc8-1446-4e0b-bd58-919a54beda73,"- **Fallout 76** has the lowest percentage of recommended reviews, which may be attributed to ongoing issues such as inventory management and subscription costs, as noted in reviews [#213890050][#239798198].",213890050,1
+q10,ed8f2cc8-1446-4e0b-bd58-919a54beda73,"- **Fallout 76** has the lowest percentage of recommended reviews, which may be attributed to ongoing issues such as inventory management and subscription costs, as noted in reviews [#213890050][#239798198].",239798198,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#209007211][#188094755][#197008444],209007211,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#209007211][#188094755][#197008444],188094755,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#209007211][#188094755][#197008444],197008444,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#205337229][#223933574][#239085225],205337229,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#205337229][#223933574][#239085225],223933574,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#205337229][#223933574][#239085225],239085225,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#206225800][#187365568][#203069499],206225800,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#206225800][#187365568][#203069499],187365568,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#206225800][#187365568][#203069499],203069499,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#237820837][#197008444],237820837,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#237820837][#197008444],197008444,0
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#239085225][#187848299][#188094755],239085225,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#239085225][#187848299][#188094755],187848299,1
+q13,9dab9cfb-d7b9-4346-bf8a-19881e111051,[#239085225][#187848299][#188094755],188094755,0
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,"**Bugs and Technical Issues**: Players reported ongoing bugs, including graphical glitches, performance issues, and unexpected resets of character skills [#186899864][#192527270][#188098560].",186899864,1
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,"**Bugs and Technical Issues**: Players reported ongoing bugs, including graphical glitches, performance issues, and unexpected resets of character skills [#186899864][#192527270][#188098560].",192527270,1
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,"**Bugs and Technical Issues**: Players reported ongoing bugs, including graphical glitches, performance issues, and unexpected resets of character skills [#186899864][#192527270][#188098560].",188098560,1
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,"**Repetitive Gameplay and Lack of Engagement**: Many players found the gameplay loop uninteresting, with repetitive side quests and a lack of urgency or meaningful choices in missions [#186994150][#197678349][#190223270].",186994150,1
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,"**Repetitive Gameplay and Lack of Engagement**: Many players found the gameplay loop uninteresting, with repetitive side quests and a lack of urgency or meaningful choices in missions [#186994150][#197678349][#190223270].",197678349,1
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,"**Repetitive Gameplay and Lack of Engagement**: Many players found the gameplay loop uninteresting, with repetitive side quests and a lack of urgency or meaningful choices in missions [#186994150][#197678349][#190223270].",190223270,1
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,"**Immersion and World-Building**: While the game's visuals were praised, the world of Night City felt lifeless and lacked the depth expected from a futuristic metropolis [#197168069][#186899864].",197168069,1
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,"**Immersion and World-Building**: While the game's visuals were praised, the world of Night City felt lifeless and lacked the depth expected from a futuristic metropolis [#197168069][#186899864].",186899864,1
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,Players felt the narrative failed to connect with them and lacked emotional depth [#197168069][#198765053].,197168069,1
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,Players felt the narrative failed to connect with them and lacked emotional depth [#197168069][#198765053].,198765053,1
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,"**Performance and Stability**: Despite improvements, the game still had performance issues, especially on PC, with some players reporting crashes and graphical glitches [#192527270][#188098560].",192527270,1
+q14,1d44ed63-46d7-4dc6-a089-4b00b0b42f3f,"**Performance and Stability**: Despite improvements, the game still had performance issues, especially on PC, with some players reporting crashes and graphical glitches [#192527270][#188098560].",188098560,1
+q15,3b505291-2bcf-4bdf-be75-c7a03b512852,"These issues are described as being ignored by developers, with players feeling frustrated and unsupported [#220699363][#223357452][#222115234].",220699363,0
+q15,3b505291-2bcf-4bdf-be75-c7a03b512852,"These issues are described as being ignored by developers, with players feeling frustrated and unsupported [#220699363][#223357452][#222115234].",223357452,0
+q15,3b505291-2bcf-4bdf-be75-c7a03b512852,"These issues are described as being ignored by developers, with players feeling frustrated and unsupported [#220699363][#223357452][#222115234].",222115234,1
+q15,3b505291-2bcf-4bdf-be75-c7a03b512852,"These issues are described as being engine-based and difficult to resolve, with some players noting that even high-end hardware struggles to run the game smoothly [#201383494][#222927150].",201383494,1
+q15,3b505291-2bcf-4bdf-be75-c7a03b512852,"These issues are described as being engine-based and difficult to resolve, with some players noting that even high-end hardware struggles to run the game smoothly [#201383494][#222927150].",222927150,0
+q15,3b505291-2bcf-4bdf-be75-c7a03b512852,"This has led to complaints about the game feeling more like a pay-to-play service than a free-to-play game, with some players feeling that the subscription is an unnecessary cost [#222927150][#219771134].",222927150,1
+q15,3b505291-2bcf-4bdf-be75-c7a03b512852,"This has led to complaints about the game feeling more like a pay-to-play service than a free-to-play game, with some players feeling that the subscription is an unnecessary cost [#222927150][#219771134].",219771134,1
+q16,9cc4b1eb-370f-407f-bfbc-16f9464af2fa,[#208859296][#198765053][#214048129],208859296,1
+q16,9cc4b1eb-370f-407f-bfbc-16f9464af2fa,[#208859296][#198765053][#214048129],198765053,1
+q16,9cc4b1eb-370f-407f-bfbc-16f9464af2fa,[#208859296][#198765053][#214048129],214048129,1
+q16,9cc4b1eb-370f-407f-bfbc-16f9464af2fa,[#224256735][#243538320][#194172864],224256735,1
+q16,9cc4b1eb-370f-407f-bfbc-16f9464af2fa,[#224256735][#243538320][#194172864],243538320,1
+q16,9cc4b1eb-370f-407f-bfbc-16f9464af2fa,[#224256735][#243538320][#194172864],194172864,1
+q16,9cc4b1eb-370f-407f-bfbc-16f9464af2fa,[#236356432][#240677920],236356432,1
+q16,9cc4b1eb-370f-407f-bfbc-16f9464af2fa,[#236356432][#240677920],240677920,1
+q16,9cc4b1eb-370f-407f-bfbc-16f9464af2fa,[#244506468][#243609278],244506468,1
+q16,9cc4b1eb-370f-407f-bfbc-16f9464af2fa,[#244506468][#243609278],243609278,0
+q16,9cc4b1eb-370f-407f-bfbc-16f9464af2fa,[#236356432],236356432,1
+q17,db49f84c-841f-4493-b116-c411323dd0c8,"For example, one player stated, ""The novelty of the game wears off about 10 hours in, after that it is clear the game loop will be incredibly repetitive regardless of what activities you choose to do"" [#224703916].",224703916,1
+q17,db49f84c-841f-4493-b116-c411323dd0c8,"Another player noted, ""Every game system feels underdeveloped in favor of quantity of explorable content"" [#224703916].",224703916,1
+q18,ab92c869-ba17-4662-988f-70d0411f1904,"To play it properly, you literally have to spend hours fixing issues the developers never bothered to solve"" [#214346939].",214346939,1
+q18,ab92c869-ba17-4662-988f-70d0411f1904,"The same bugs are still there and are just as annoying as when the game launched"" [#214533220].",214533220,1
+q18,ab92c869-ba17-4662-988f-70d0411f1904,"One player said, ""This game is optimised like absolute ass, it is one of the worst performing games I've played in years"" [#209607249].",209607249,1
+q18,ab92c869-ba17-4662-988f-70d0411f1904,"One player wrote, ""The lack of storage space is a fucking joke, this game should not be sold for money"" [#214539074].",214539074,1
+q18,ab92c869-ba17-4662-988f-70d0411f1904,"One player mentioned, ""This game is objectively bad, overpriced from launch, buggy as hell, a complete lack of story and character"" [#204547766].",204547766,1
+q18,ab92c869-ba17-4662-988f-70d0411f1904,"Devs aren't really bothered with bug fixes despite majority of those bugs are known for years"" [#206649586].",206649586,1
+q19,bdc2208e-284c-4672-9c23-34467ae95a89,"Players are expressing mixed feelings about the story, with some praising it as ""peak"" and others finding it ""boring"" or ""depressing"" [#212844142][#229651186].",212844142,1
+q19,bdc2208e-284c-4672-9c23-34467ae95a89,"Players are expressing mixed feelings about the story, with some praising it as ""peak"" and others finding it ""boring"" or ""depressing"" [#212844142][#229651186].",229651186,0
+q19,bdc2208e-284c-4672-9c23-34467ae95a89,"Some reviews mention that the story is ""not fun or joyful"" and that the characters and dialogue choices are unappealing [#229287111][#232466340].",229287111,0
+q19,bdc2208e-284c-4672-9c23-34467ae95a89,"Some reviews mention that the story is ""not fun or joyful"" and that the characters and dialogue choices are unappealing [#229287111][#232466340].",232466340,0
+q20,9810da77-10ca-4038-9d35-07b76698fde5,"However, the biggest complaint in The Slasher remains performance and optimization issues, with players reporting frequent lag, low frame rates, and difficulty adjusting settings to improve gameplay [#235777323][#238349066][#238220916].",235777323,1
+q20,9810da77-10ca-4038-9d35-07b76698fde5,"However, the biggest complaint in The Slasher remains performance and optimization issues, with players reporting frequent lag, low frame rates, and difficulty adjusting settings to improve gameplay [#235777323][#238349066][#238220916].",238349066,1
+q20,9810da77-10ca-4038-9d35-07b76698fde5,"However, the biggest complaint in The Slasher remains performance and optimization issues, with players reporting frequent lag, low frame rates, and difficulty adjusting settings to improve gameplay [#235777323][#238349066][#238220916].",238220916,1
+q20,9810da77-10ca-4038-9d35-07b76698fde5,"Additionally, storage and paywall concerns persist, with players frustrated by the need to pay for expanded storage and the perceived greed behind the subscription model [#239798198][#235117677][#240740093].",239798198,1
+q20,9810da77-10ca-4038-9d35-07b76698fde5,"Additionally, storage and paywall concerns persist, with players frustrated by the need to pay for expanded storage and the perceived greed behind the subscription model [#239798198][#235117677][#240740093].",235117677,1
+q20,9810da77-10ca-4038-9d35-07b76698fde5,"Additionally, storage and paywall concerns persist, with players frustrated by the need to pay for expanded storage and the perceived greed behind the subscription model [#239798198][#235117677][#240740093].",240740093,1
+q21,4394cc25-1c51-4c5f-bd71-94c7cd4d690f,"Players report frequent issues with corvettes disappearing, parts being deleted, and gameplay mechanics like ship upgrades and tool management being unreliable [#207112090][#203811555][#203628892][#205230900][#205649078].",207112090,1
+q21,4394cc25-1c51-4c5f-bd71-94c7cd4d690f,"Players report frequent issues with corvettes disappearing, parts being deleted, and gameplay mechanics like ship upgrades and tool management being unreliable [#207112090][#203811555][#203628892][#205230900][#205649078].",203811555,1
+q21,4394cc25-1c51-4c5f-bd71-94c7cd4d690f,"Players report frequent issues with corvettes disappearing, parts being deleted, and gameplay mechanics like ship upgrades and tool management being unreliable [#207112090][#203811555][#203628892][#205230900][#205649078].",203628892,1
+q21,4394cc25-1c51-4c5f-bd71-94c7cd4d690f,"Players report frequent issues with corvettes disappearing, parts being deleted, and gameplay mechanics like ship upgrades and tool management being unreliable [#207112090][#203811555][#203628892][#205230900][#205649078].",205230900,0
+q21,4394cc25-1c51-4c5f-bd71-94c7cd4d690f,"Players report frequent issues with corvettes disappearing, parts being deleted, and gameplay mechanics like ship upgrades and tool management being unreliable [#207112090][#203811555][#203628892][#205230900][#205649078].",205649078,1
+q21,4394cc25-1c51-4c5f-bd71-94c7cd4d690f,"Other notable complaints include controller and UI issues, with players expressing frustration over the lack of mouse support, inconsistent UI layouts, and unintuitive controls [#203381915][#203078224][#203189584].",203381915,1
+q21,4394cc25-1c51-4c5f-bd71-94c7cd4d690f,"Other notable complaints include controller and UI issues, with players expressing frustration over the lack of mouse support, inconsistent UI layouts, and unintuitive controls [#203381915][#203078224][#203189584].",203078224,1
+q21,4394cc25-1c51-4c5f-bd71-94c7cd4d690f,"Other notable complaints include controller and UI issues, with players expressing frustration over the lack of mouse support, inconsistent UI layouts, and unintuitive controls [#203381915][#203078224][#203189584].",203189584,1
+q22,e4d85876-bc88-415e-8dd4-6a1546019f11,"Players report frequent crashes, graphical glitches, and performance problems, such as locked frame rates and freezing [#238069760][#243224211][#242987636].",238069760,1
+q22,e4d85876-bc88-415e-8dd4-6a1546019f11,"Players report frequent crashes, graphical glitches, and performance problems, such as locked frame rates and freezing [#238069760][#243224211][#242987636].",243224211,1
+q22,e4d85876-bc88-415e-8dd4-6a1546019f11,"Players report frequent crashes, graphical glitches, and performance problems, such as locked frame rates and freezing [#238069760][#243224211][#242987636].",242987636,1
+q22,e4d85876-bc88-415e-8dd4-6a1546019f11,"Other rising complaints include frustration with the game's repetitive and boring gameplay loop [#243286492], and general dissatisfaction with the game's optimization and performance [#243277555][#244099331].",243286492,1
+q22,e4d85876-bc88-415e-8dd4-6a1546019f11,"Other rising complaints include frustration with the game's repetitive and boring gameplay loop [#243286492], and general dissatisfaction with the game's optimization and performance [#243277555][#244099331].",243277555,1
+q22,e4d85876-bc88-415e-8dd4-6a1546019f11,"Other rising complaints include frustration with the game's repetitive and boring gameplay loop [#243286492], and general dissatisfaction with the game's optimization and performance [#243277555][#244099331].",244099331,0
+q24,a0be5036-8266-41b7-b132-ab01fe24a6e8,"Players report frequent crashes, with some experiencing issues within minutes of starting the game [#238543229][#238988782][#242812369].",238543229,1
+q24,a0be5036-8266-41b7-b132-ab01fe24a6e8,"Players report frequent crashes, with some experiencing issues within minutes of starting the game [#238543229][#238988782][#242812369].",238988782,1
+q24,a0be5036-8266-41b7-b132-ab01fe24a6e8,"Players report frequent crashes, with some experiencing issues within minutes of starting the game [#238543229][#238988782][#242812369].",242812369,1
+q25,8715a66b-5325-4fae-87c2-fdcc20c01127,"- **Performance Issues:** Players report frequent disconnects and performance issues, with many experiencing locked framerates and random freezes [#243224211][#242987636][#243712843].",243224211,1
+q25,8715a66b-5325-4fae-87c2-fdcc20c01127,"- **Performance Issues:** Players report frequent disconnects and performance issues, with many experiencing locked framerates and random freezes [#243224211][#242987636][#243712843].",242987636,1
+q25,8715a66b-5325-4fae-87c2-fdcc20c01127,"- **Performance Issues:** Players report frequent disconnects and performance issues, with many experiencing locked framerates and random freezes [#243224211][#242987636][#243712843].",243712843,1
+q25,8715a66b-5325-4fae-87c2-fdcc20c01127,"- **Lack of Meaningful Content:** The gameplay is perceived as repetitive and boring, with many players finding the loop of ""go get the item"" unengaging [#242938423][#243286492].",242938423,0
+q25,8715a66b-5325-4fae-87c2-fdcc20c01127,"- **Lack of Meaningful Content:** The gameplay is perceived as repetitive and boring, with many players finding the loop of ""go get the item"" unengaging [#242938423][#243286492].",243286492,1
+q25,8715a66b-5325-4fae-87c2-fdcc20c01127,"- **Technical Glitches:** Numerous technical issues are reported, including bugs that prevent players from placing camps, using guns, and other mechanics that disrupt gameplay [#243394891][#221390464].",243394891,1
+q25,8715a66b-5325-4fae-87c2-fdcc20c01127,"- **Technical Glitches:** Numerous technical issues are reported, including bugs that prevent players from placing camps, using guns, and other mechanics that disrupt gameplay [#243394891][#221390464].",221390464,1
+q25,8715a66b-5325-4fae-87c2-fdcc20c01127,"- **Poor User Experience:** The menus are described as a ""jumbled mess,"" and the character creation process is criticized as being ""absolute garbage"" [#242938423].",242938423,1
+q26,62241e03-7d9e-4aaf-b8f5-66001af941de,"- **Bugs and glitches** are a significant issue, with players reporting problems such as quest line breaks, item disappearance, and teleportation issues [#219922412][#219029808][#219438761].",219922412,1
+q26,62241e03-7d9e-4aaf-b8f5-66001af941de,"- **Bugs and glitches** are a significant issue, with players reporting problems such as quest line breaks, item disappearance, and teleportation issues [#219922412][#219029808][#219438761].",219029808,1
+q26,62241e03-7d9e-4aaf-b8f5-66001af941de,"- **Bugs and glitches** are a significant issue, with players reporting problems such as quest line breaks, item disappearance, and teleportation issues [#219922412][#219029808][#219438761].",219438761,1
+q26,62241e03-7d9e-4aaf-b8f5-66001af941de,"- **Game mechanics** like time gating, resource management, and auto features are criticized for being tedious and unenjoyable [#218186893][#218244723].",218186893,1
+q26,62241e03-7d9e-4aaf-b8f5-66001af941de,"- **Game mechanics** like time gating, resource management, and auto features are criticized for being tedious and unenjoyable [#218186893][#218244723].",218244723,1
+q26,62241e03-7d9e-4aaf-b8f5-66001af941de,- **Lack of variety** in planetary content and repetitive gameplay are also major complaints [#219438761][#216570592].,219438761,1
+q26,62241e03-7d9e-4aaf-b8f5-66001af941de,- **Lack of variety** in planetary content and repetitive gameplay are also major complaints [#219438761][#216570592].,216570592,1
+q26,62241e03-7d9e-4aaf-b8f5-66001af941de,"- **Performance issues** such as lag and crashes are reported, especially after extended playtime [#221608252][#219754474].",221608252,1
+q26,62241e03-7d9e-4aaf-b8f5-66001af941de,"- **Performance issues** such as lag and crashes are reported, especially after extended playtime [#221608252][#219754474].",219754474,0
+q27,94b35cf3-1179-4f11-abf8-a6b4c8feb698,Examples include [#194172864][#191756030][#198538446][#191603014][#198133532].,194172864,1
+q27,94b35cf3-1179-4f11-abf8-a6b4c8feb698,Examples include [#194172864][#191756030][#198538446][#191603014][#198133532].,191756030,1
+q27,94b35cf3-1179-4f11-abf8-a6b4c8feb698,Examples include [#194172864][#191756030][#198538446][#191603014][#198133532].,198538446,1
+q27,94b35cf3-1179-4f11-abf8-a6b4c8feb698,Examples include [#194172864][#191756030][#198538446][#191603014][#198133532].,191603014,1
+q27,94b35cf3-1179-4f11-abf8-a6b4c8feb698,Examples include [#194172864][#191756030][#198538446][#191603014][#198133532].,198133532,1
+q27,94b35cf3-1179-4f11-abf8-a6b4c8feb698,Examples include [#198765053][#186994150][#197678349][#189984291][#191274772].,198765053,1
+q27,94b35cf3-1179-4f11-abf8-a6b4c8feb698,Examples include [#198765053][#186994150][#197678349][#189984291][#191274772].,186994150,1
+q27,94b35cf3-1179-4f11-abf8-a6b4c8feb698,Examples include [#198765053][#186994150][#197678349][#189984291][#191274772].,197678349,1
+q27,94b35cf3-1179-4f11-abf8-a6b4c8feb698,Examples include [#198765053][#186994150][#197678349][#189984291][#191274772].,189984291,1
+q27,94b35cf3-1179-4f11-abf8-a6b4c8feb698,Examples include [#198765053][#186994150][#197678349][#189984291][#191274772].,191274772,1
+q28,64260dbe-e5c3-46b8-8ebf-7897aa281f0b,"They continue to take the high road..."" [#242086539].",242086539,1
+q28,64260dbe-e5c3-46b8-8ebf-7897aa281f0b,"Players reported problems such as ""power won’t link up and power what it’s connected to legit have to unplaced then replace the same thing 100 times"" [#240549075], and ""space salvage is broken"" [#239083939].",240549075,1
+q28,64260dbe-e5c3-46b8-8ebf-7897aa281f0b,"Players reported problems such as ""power won’t link up and power what it’s connected to legit have to unplaced then replace the same thing 100 times"" [#240549075], and ""space salvage is broken"" [#239083939].",239083939,1
+q28,64260dbe-e5c3-46b8-8ebf-7897aa281f0b,"the only novelty is how the walls are repainted"" [#243930776].",243930776,1
+q28,64260dbe-e5c3-46b8-8ebf-7897aa281f0b,"- **User experience** issues, such as ""mouse cursor broken"" and ""cloud save error"" leading to data loss, were also noted [#243157819][#239001080].",243157819,1
+q28,64260dbe-e5c3-46b8-8ebf-7897aa281f0b,"- **User experience** issues, such as ""mouse cursor broken"" and ""cloud save error"" leading to data loss, were also noted [#243157819][#239001080].",239001080,1
+q29,7a9a1fa0-5e6e-4dea-af8d-27f1527da2d4,"4/10"" [#200262999].",200262999,1
+q29,7a9a1fa0-5e6e-4dea-af8d-27f1527da2d4,"My almost 300 hours feels like that 'does it even matter?' meme..."" [#201199039].",201199039,1
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Lack of Depth and Repetitive Side Activities:** Players report that side activities are repetitive and the game lacks depth, with only one decent ending [#244895953][#244896853].",244895953,1
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Lack of Depth and Repetitive Side Activities:** Players report that side activities are repetitive and the game lacks depth, with only one decent ending [#244895953][#244896853].",244896853,1
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Bugs and Technical Issues:** The game is described as buggy, with players experiencing issues such as the game not behaving as expected and frequent technical glitches [#239954092][#244740988].",239954092,1
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Bugs and Technical Issues:** The game is described as buggy, with players experiencing issues such as the game not behaving as expected and frequent technical glitches [#239954092][#244740988].",244740988,1
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Disappointment with Main Story and Quests:** Many players express disappointment with the main story and quests, feeling that they are not engaging or well-written [#244895953][#244293540].",244895953,1
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Disappointment with Main Story and Quests:** Many players express disappointment with the main story and quests, feeling that they are not engaging or well-written [#244895953][#244293540].",244293540,1
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Difficulty and Progression Issues:** Some players find the game too easy, especially on hard difficulty, and note that progression through quests is slow and frustrating [#243482512][#244519834].",243482512,0
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Difficulty and Progression Issues:** Some players find the game too easy, especially on hard difficulty, and note that progression through quests is slow and frustrating [#243482512][#244519834].",244519834,1
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Atmosphere and Visuals:** The game's atmosphere, environment, and visuals are praised, with many players finding the world of Night City memorable and immersive [#239954092][#243482512].",239954092,1
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Atmosphere and Visuals:** The game's atmosphere, environment, and visuals are praised, with many players finding the world of Night City memorable and immersive [#239954092][#243482512].",243482512,0
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Combat and Side Quests:** Combat is generally well-received, and some side quests are considered enjoyable, though they are often repetitive [#244895953][#244896853].",244895953,1
+q30,aba2b7ff-5a3c-417f-ac22-62e6257033df,"- **Combat and Side Quests:** Combat is generally well-received, and some side quests are considered enjoyable, though they are often repetitive [#244895953][#244896853].",244896853,1
+q31,65b4374c-3e71-4f96-ac5e-af86589d36f8,"These problems have persisted despite multiple patches and updates, leading to frustration and a sense of being stuck in an unfinished product [#219922412][#219029808][#221608252].",219922412,1
+q31,65b4374c-3e71-4f96-ac5e-af86589d36f8,"These problems have persisted despite multiple patches and updates, leading to frustration and a sense of being stuck in an unfinished product [#219922412][#219029808][#221608252].",219029808,1
+q31,65b4374c-3e71-4f96-ac5e-af86589d36f8,"These problems have persisted despite multiple patches and updates, leading to frustration and a sense of being stuck in an unfinished product [#219922412][#219029808][#221608252].",221608252,1
+q31,65b4374c-3e71-4f96-ac5e-af86589d36f8,"**Gameplay Mechanics**: The game's mechanics, such as the auto-targeting and auto-flight features, are seen as overly intrusive and frustrating, making the gameplay feel like it's being done for the player rather than the player being in control [#218244723][#221239702].",218244723,1
+q31,65b4374c-3e71-4f96-ac5e-af86589d36f8,"**Gameplay Mechanics**: The game's mechanics, such as the auto-targeting and auto-flight features, are seen as overly intrusive and frustrating, making the gameplay feel like it's being done for the player rather than the player being in control [#218244723][#221239702].",221239702,0
+q31,65b4374c-3e71-4f96-ac5e-af86589d36f8,The game feels like a grind with no clear goals or sense of accomplishment [#219438761][#219754474].,219438761,0
+q31,65b4374c-3e71-4f96-ac5e-af86589d36f8,The game feels like a grind with no clear goals or sense of accomplishment [#219438761][#219754474].,219754474,1
+q31,65b4374c-3e71-4f96-ac5e-af86589d36f8,"**Performance Issues**: There are reports of performance issues, including lag and graphical glitches, which detract from the overall experience and make the game feel unstable [#221608252][#219438761].",221608252,1
+q31,65b4374c-3e71-4f96-ac5e-af86589d36f8,"**Performance Issues**: There are reports of performance issues, including lag and graphical glitches, which detract from the overall experience and make the game feel unstable [#221608252][#219438761].",219438761,1
+q32,ef18aac0-9d4c-4a73-9f0b-bfdb8533ba71,"Example: ""The lack of storage space is a fucking joke, this game should not be sold for money."" [#214539074]",214539074,1
+q32,ef18aac0-9d4c-4a73-9f0b-bfdb8533ba71,"To play it properly, you literally have to spend hours fixing issues the developers never bothered to solve."" [#214346939]",214346939,1
+q32,ef18aac0-9d4c-4a73-9f0b-bfdb8533ba71,"Example: ""The quests are boring, ridiculous amount of walking, for a game that released 4 years after Fallout 4 I expected more weapons and better graphics."" [#220801098]",220801098,1
+q33,ba8afa30-7782-4238-8d95-66f4c3f386b9,"Players report significant server lag in Fallout 76, with many citing frequent disconnections, high latency, and poor performance during key gameplay moments like raids and public events [#217944486][#212475375][#223376896][#212907295].",217944486,1
+q33,ba8afa30-7782-4238-8d95-66f4c3f386b9,"Players report significant server lag in Fallout 76, with many citing frequent disconnections, high latency, and poor performance during key gameplay moments like raids and public events [#217944486][#212475375][#223376896][#212907295].",212475375,1
+q33,ba8afa30-7782-4238-8d95-66f4c3f386b9,"Players report significant server lag in Fallout 76, with many citing frequent disconnections, high latency, and poor performance during key gameplay moments like raids and public events [#217944486][#212475375][#223376896][#212907295].",223376896,1
+q33,ba8afa30-7782-4238-8d95-66f4c3f386b9,"Players report significant server lag in Fallout 76, with many citing frequent disconnections, high latency, and poor performance during key gameplay moments like raids and public events [#217944486][#212475375][#223376896][#212907295].",212907295,1
+q33,ba8afa30-7782-4238-8d95-66f4c3f386b9,"The issue has persisted across multiple seasons, with some players noting that the problem has worsened over time [#212907295][#220804809].",212907295,1
+q33,ba8afa30-7782-4238-8d95-66f4c3f386b9,"The issue has persisted across multiple seasons, with some players noting that the problem has worsened over time [#212907295][#220804809].",220804809,1
+q34,feb0bca1-ee2b-4167-8641-b4e9158ac94a,"**Story / boring / feels** (10.5% of complaints): Players find the story repetitive and the characters shallow, with many feeling the gameplay is generic and lacks immersion [#208859296][#198765053].",208859296,1
+q34,feb0bca1-ee2b-4167-8641-b4e9158ac94a,"**Story / boring / feels** (10.5% of complaints): Players find the story repetitive and the characters shallow, with many feeling the gameplay is generic and lacks immersion [#208859296][#198765053].",198765053,0
+q34,feb0bca1-ee2b-4167-8641-b4e9158ac94a,"**Update / years / bugs** (9.7% of complaints): Players are frustrated with the game's ongoing bugs and the long time it has taken to fix them, even after multiple patches [#214048129][#236356432].",214048129,1
+q34,feb0bca1-ee2b-4167-8641-b4e9158ac94a,"**Update / years / bugs** (9.7% of complaints): Players are frustrated with the game's ongoing bugs and the long time it has taken to fix them, even after multiple patches [#214048129][#236356432].",236356432,1
+q34,feb0bca1-ee2b-4167-8641-b4e9158ac94a,"**Crashes / crashing / update** (7.7% of complaints): Frequent crashes and instability, especially after patch 2.5, are a major issue, with some players reporting the game becomes unplayable [#224256735][#243538320].",224256735,0
+q34,feb0bca1-ee2b-4167-8641-b4e9158ac94a,"**Crashes / crashing / update** (7.7% of complaints): Frequent crashes and instability, especially after patch 2.5, are a major issue, with some players reporting the game becomes unplayable [#224256735][#243538320].",243538320,1
+q34,feb0bca1-ee2b-4167-8641-b4e9158ac94a,"After patch 2.5, the **crashes / crashing / update** complaint grew significantly, with a 1.81% increase in complaints (significant change) and a higher share of negative sentiment [#238543229][#242812369].",238543229,1
+q34,feb0bca1-ee2b-4167-8641-b4e9158ac94a,"After patch 2.5, the **crashes / crashing / update** complaint grew significantly, with a 1.81% increase in complaints (significant change) and a higher share of negative sentiment [#238543229][#242812369].",242812369,1
+q35,73f19dd4-c532-4a7b-95fe-b4856332197e,[#214539074][#216319008][#215555058],214539074,1
+q35,73f19dd4-c532-4a7b-95fe-b4856332197e,[#214539074][#216319008][#215555058],216319008,1
+q35,73f19dd4-c532-4a7b-95fe-b4856332197e,[#214539074][#216319008][#215555058],215555058,1
+q35,73f19dd4-c532-4a7b-95fe-b4856332197e,[#217391951][#214044496][#216036073],217391951,1
+q35,73f19dd4-c532-4a7b-95fe-b4856332197e,[#217391951][#214044496][#216036073],214044496,0
+q35,73f19dd4-c532-4a7b-95fe-b4856332197e,[#217391951][#214044496][#216036073],216036073,0
+q35,73f19dd4-c532-4a7b-95fe-b4856332197e,[#214044496][#214346939][#217978937],214044496,1
+q35,73f19dd4-c532-4a7b-95fe-b4856332197e,[#214044496][#214346939][#217978937],214346939,1
+q35,73f19dd4-c532-4a7b-95fe-b4856332197e,[#214044496][#214346939][#217978937],217978937,1
+q35,73f19dd4-c532-4a7b-95fe-b4856332197e,[#217978937][#217139945],217978937,0
+q35,73f19dd4-c532-4a7b-95fe-b4856332197e,[#217978937][#217139945],217139945,1
+q36,3d359cb2-788c-43d1-a131-f7ed8fdaec88,"- **Repetitive gameplay**: Players report that the core gameplay loop feels repetitive and lacks depth, with many planets and structures appearing identical [#204339882][#212914642].",204339882,1
+q36,3d359cb2-788c-43d1-a131-f7ed8fdaec88,"- **Repetitive gameplay**: Players report that the core gameplay loop feels repetitive and lacks depth, with many planets and structures appearing identical [#204339882][#212914642].",212914642,1
+q36,3d359cb2-788c-43d1-a131-f7ed8fdaec88,"- **Lack of variety and uniqueness**: Players feel that the game lacks unique content and that the same structures and animals appear across planets, making exploration feel unexciting [#205337229][#212914642].",205337229,1
+q36,3d359cb2-788c-43d1-a131-f7ed8fdaec88,"- **Lack of variety and uniqueness**: Players feel that the game lacks unique content and that the same structures and animals appear across planets, making exploration feel unexciting [#205337229][#212914642].",212914642,1
+q36,3d359cb2-788c-43d1-a131-f7ed8fdaec88,"- **Resource gathering is tedious**: The process of gathering resources is seen as unenjoyable and time-consuming, with some players suggesting it could be optimized or made more engaging [#204339882].",204339882,1
+q36,3d359cb2-788c-43d1-a131-f7ed8fdaec88,"- **Lack of direction and purpose**: Players feel the game lacks a clear sense of progression or purpose, making it difficult to know what to do next [#214734066][#212914642].",214734066,1
+q36,3d359cb2-788c-43d1-a131-f7ed8fdaec88,"- **Lack of direction and purpose**: Players feel the game lacks a clear sense of progression or purpose, making it difficult to know what to do next [#214734066][#212914642].",212914642,1
+q37,f4e1aec3-8ca1-44db-94f2-91f4af6bcf7a,"For example, one player wrote: ""the lack of storage space is a fucking joke, this game should not be sold for money"" [#214539074].",214539074,1
+q37,f4e1aec3-8ca1-44db-94f2-91f4af6bcf7a,"It's atrocious, absolutely no good thing about it"" [#185524538].",185524538,1
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#208859296][#215201296][#231668447],208859296,1
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#208859296][#215201296][#231668447],215201296,1
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#208859296][#215201296][#231668447],231668447,1
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#224607662][#217417411][#229138967],224607662,1
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#224607662][#217417411][#229138967],217417411,1
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#224607662][#217417411][#229138967],229138967,1
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#214048129][#236356432][#218176706],214048129,0
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#214048129][#236356432][#218176706],236356432,1
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#214048129][#236356432][#218176706],218176706,1
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#212844142][#215934186][#229651186],212844142,1
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#212844142][#215934186][#229651186],215934186,1
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#212844142][#215934186][#229651186],229651186,0
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#230019252][#212892864][#205624686],230019252,0
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#230019252][#212892864][#205624686],212892864,0
+q38,eb9d7500-cf7a-4a98-b2c3-7306d80bf69a,[#230019252][#212892864][#205624686],205624686,0
+q40,8f861ded-3113-4dc7-b1e3-8edd0bcdfdc7,"However, crash complaints remain a notable issue, with 0.82% of reviews in the latest patch mentioning crashes, and many players reporting frequent and frustrating crash experiences [#201176089][#227231748][#204738392].",201176089,1
+q40,8f861ded-3113-4dc7-b1e3-8edd0bcdfdc7,"However, crash complaints remain a notable issue, with 0.82% of reviews in the latest patch mentioning crashes, and many players reporting frequent and frustrating crash experiences [#201176089][#227231748][#204738392].",227231748,1
+q40,8f861ded-3113-4dc7-b1e3-8edd0bcdfdc7,"However, crash complaints remain a notable issue, with 0.82% of reviews in the latest patch mentioning crashes, and many players reporting frequent and frustrating crash experiences [#201176089][#227231748][#204738392].",204738392,1
+q40,8f861ded-3113-4dc7-b1e3-8edd0bcdfdc7,"These crashes often occur during loading, exploration, or while interacting with the environment, and some players have even lost significant hours of gameplay due to them [#212733805].",212733805,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,[#238069760][#243394891][#244830642],238069760,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,[#238069760][#243394891][#244830642],243394891,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,[#238069760][#243394891][#244830642],244830642,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,"**Boring / Worst / Shit** - Many reviews describe the game as clunky, boring, and unoptimized, with some calling it ""ugly"" and ""runs like total shit."" [#243168349][#243277555][#244237836]",243168349,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,"**Boring / Worst / Shit** - Many reviews describe the game as clunky, boring, and unoptimized, with some calling it ""ugly"" and ""runs like total shit."" [#243168349][#243277555][#244237836]",243277555,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,"**Boring / Worst / Shit** - Many reviews describe the game as clunky, boring, and unoptimized, with some calling it ""ugly"" and ""runs like total shit."" [#243168349][#243277555][#244237836]",244237836,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,[#243224211][#242987636][#242938423],243224211,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,[#243224211][#242987636][#242938423],242987636,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,[#243224211][#242987636][#242938423],242938423,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,[#243478071][#239888749],243478071,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,[#243478071][#239888749],239888749,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,[#243394891][#221390464],243394891,1
+q42,7be2782b-9207-4e9a-b3cb-d32a2d2c5912,[#243394891][#221390464],221390464,1
+q44,36f04c3a-cfe7-48a1-8986-248420a22252,- Technical issues and bugs that have made the game unplayable [#243394891][#243261595][#243277555].,243394891,1
+q44,36f04c3a-cfe7-48a1-8986-248420a22252,- Technical issues and bugs that have made the game unplayable [#243394891][#243261595][#243277555].,243261595,0
+q44,36f04c3a-cfe7-48a1-8986-248420a22252,- Technical issues and bugs that have made the game unplayable [#243394891][#243261595][#243277555].,243277555,0
+q44,36f04c3a-cfe7-48a1-8986-248420a22252,"- Performance problems, including low frame rates and freezing [#243224211][#242987636].",243224211,1
+q44,36f04c3a-cfe7-48a1-8986-248420a22252,"- Performance problems, including low frame rates and freezing [#243224211][#242987636].",242987636,1
+q44,36f04c3a-cfe7-48a1-8986-248420a22252,"- Poor graphical options and lack of customization, such as no FPS limiter or vsync option [#242987636].",242987636,1
+q44,36f04c3a-cfe7-48a1-8986-248420a22252,"- Issues with inventory management and storage, which have become tedious and frustrating for players [#189929020][#239798198].",189929020,1
+q44,36f04c3a-cfe7-48a1-8986-248420a22252,"- Issues with inventory management and storage, which have become tedious and frustrating for players [#189929020][#239798198].",239798198,1
+q45,211056ca-e513-41e6-a230-a6d326d96819,"Players are overwhelmingly positive about *Cyberpunk 2077: Phantom Liberty*, with many calling it a ""masterpiece"" and ""the best DLC ever made"" [#241225240][#239000770][#223011391].",241225240,1
+q45,211056ca-e513-41e6-a230-a6d326d96819,"Players are overwhelmingly positive about *Cyberpunk 2077: Phantom Liberty*, with many calling it a ""masterpiece"" and ""the best DLC ever made"" [#241225240][#239000770][#223011391].",239000770,1
+q45,211056ca-e513-41e6-a230-a6d326d96819,"Players are overwhelmingly positive about *Cyberpunk 2077: Phantom Liberty*, with many calling it a ""masterpiece"" and ""the best DLC ever made"" [#241225240][#239000770][#223011391].",223011391,1
+q45,211056ca-e513-41e6-a230-a6d326d96819,"They mention that the game feels like a ""basic and unoriginal open world shoot'em up"" and that the narrative lacks depth [#208859296][#198765053].",208859296,1
+q45,211056ca-e513-41e6-a230-a6d326d96819,"They mention that the game feels like a ""basic and unoriginal open world shoot'em up"" and that the narrative lacks depth [#208859296][#198765053].",198765053,1
+q45,211056ca-e513-41e6-a230-a6d326d96819,"They note that while some bugs have been fixed, the game still lacks promised features and has had features removed without explanation [#236356432][#240677920].",236356432,1
+q45,211056ca-e513-41e6-a230-a6d326d96819,"They note that while some bugs have been fixed, the game still lacks promised features and has had features removed without explanation [#236356432][#240677920].",240677920,0
+q45,211056ca-e513-41e6-a230-a6d326d96819,"**Story / Great / World**: On the positive side, many players praise the game's world-building and story, calling it ""beautiful"" and ""unforgettable."" They highlight the immersive world of Night City and the emotional depth of the narrative [#243609278][#212844142].",243609278,0
+q45,211056ca-e513-41e6-a230-a6d326d96819,"**Story / Great / World**: On the positive side, many players praise the game's world-building and story, calling it ""beautiful"" and ""unforgettable."" They highlight the immersive world of Night City and the emotional depth of the narrative [#243609278][#212844142].",212844142,1
+q45,211056ca-e513-41e6-a230-a6d326d96819,They find the storyline confusing or unsatisfying [#230019252][#242529251].,230019252,0
+q45,211056ca-e513-41e6-a230-a6d326d96819,They find the storyline confusing or unsatisfying [#230019252][#242529251].,242529251,0
+q45,211056ca-e513-41e6-a230-a6d326d96819,"They report that the game is ""unplayable"" in some cases and that crashes occur frequently [#224256735][#243538320].",224256735,1
+q45,211056ca-e513-41e6-a230-a6d326d96819,"They report that the game is ""unplayable"" in some cases and that crashes occur frequently [#224256735][#243538320].",243538320,1

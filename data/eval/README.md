@@ -1,5 +1,9 @@
 # Evaluation files
 
+> **Who made these labels.** The committed queries and labels were written by an LLM annotator (a different, larger model than qwen3:8b, the model under test), not labelled by hand by a person. The annotator followed the rules in this file and worked blind: the sentiment sheet hides the classifier's prediction and the thumbs up/down, and the search sheet hides which mode found each review and its rank. The 50 agent questions were committed (`c776dc2`) before the agent answered any of them. Treat the numbers as "agreement with a careful model annotator", not as human ground truth. Spot-checking some rows by hand, and fixing them per the rule below, would strengthen them.
+>
+> Judging notes for the search labels: each review was judged on the same text the search tool returns (the first 600 characters). A review counted as relevant when it discusses the query's topic, whether it praises or criticises it. So "great driving" is relevant to "driving and vehicle handling", and a review that only *names* a topic in a list is not.
+
 You need three hand-made files. Once you have run the evaluation on them, don't edit them, because changing the test after seeing results would make the numbers meaningless. If a label turns out to be wrong, fix it, note why in the commit message, and re-run everything.
 
 | File | You write | Size | Measures |

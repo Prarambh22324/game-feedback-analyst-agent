@@ -1,0 +1,354 @@
+{
+  "kind": "citations",
+  "created_at": "2027-01-01T17:31:08.407173+00:00",
+  "sheet": "agent_20270101T172813Z_citations.csv",
+  "n_rows": 264,
+  "n_judged": 264,
+  "supported": 227,
+  "accuracy": 0.8598,
+  "accuracy_ci95": [
+    0.8128,
+    0.8966
+  ],
+  "per_query": {
+    "q01": {
+      "n": 4,
+      "supported": 4
+    },
+    "q02": {
+      "n": 6,
+      "supported": 6
+    },
+    "q03": {
+      "n": 3,
+      "supported": 3
+    },
+    "q04": {
+      "n": 4,
+      "supported": 3
+    },
+    "q05": {
+      "n": 6,
+      "supported": 6
+    },
+    "q06": {
+      "n": 7,
+      "supported": 6
+    },
+    "q07": {
+      "n": 3,
+      "supported": 1
+    },
+    "q09": {
+      "n": 4,
+      "supported": 4
+    },
+    "q10": {
+      "n": 2,
+      "supported": 2
+    },
+    "q13": {
+      "n": 14,
+      "supported": 12
+    },
+    "q14": {
+      "n": 12,
+      "supported": 12
+    },
+    "q15": {
+      "n": 7,
+      "supported": 4
+    },
+    "q16": {
+      "n": 11,
+      "supported": 10
+    },
+    "q17": {
+      "n": 2,
+      "supported": 2
+    },
+    "q18": {
+      "n": 6,
+      "supported": 6
+    },
+    "q19": {
+      "n": 4,
+      "supported": 1
+    },
+    "q20": {
+      "n": 6,
+      "supported": 6
+    },
+    "q21": {
+      "n": 8,
+      "supported": 7
+    },
+    "q22": {
+      "n": 6,
+      "supported": 5
+    },
+    "q24": {
+      "n": 3,
+      "supported": 3
+    },
+    "q25": {
+      "n": 8,
+      "supported": 7
+    },
+    "q26": {
+      "n": 9,
+      "supported": 8
+    },
+    "q27": {
+      "n": 10,
+      "supported": 10
+    },
+    "q28": {
+      "n": 6,
+      "supported": 6
+    },
+    "q29": {
+      "n": 2,
+      "supported": 2
+    },
+    "q30": {
+      "n": 12,
+      "supported": 10
+    },
+    "q31": {
+      "n": 9,
+      "supported": 7
+    },
+    "q32": {
+      "n": 3,
+      "supported": 3
+    },
+    "q33": {
+      "n": 6,
+      "supported": 6
+    },
+    "q34": {
+      "n": 8,
+      "supported": 6
+    },
+    "q35": {
+      "n": 11,
+      "supported": 8
+    },
+    "q36": {
+      "n": 7,
+      "supported": 7
+    },
+    "q37": {
+      "n": 2,
+      "supported": 2
+    },
+    "q38": {
+      "n": 15,
+      "supported": 10
+    },
+    "q40": {
+      "n": 4,
+      "supported": 4
+    },
+    "q42": {
+      "n": 13,
+      "supported": 13
+    },
+    "q44": {
+      "n": 8,
+      "supported": 6
+    },
+    "q45": {
+      "n": 13,
+      "supported": 9
+    }
+  },
+  "unsupported": [
+    {
+      "query_id": "q04",
+      "review_id": 217004157,
+      "sentence": "These reviews indicate that base building is a significant draw for many players, though some still mention ongoing issues with their bases being unfinished [#217004157]."
+    },
+    {
+      "query_id": "q06",
+      "review_id": 243246347,
+      "sentence": "Players report frequent crashes on startup for Fallout 76 in December 2026 [#243019361][#243084725][#243246347]."
+    },
+    {
+      "query_id": "q07",
+      "review_id": 239798198,
+      "sentence": "The most significant drop in recommendations occurs in **Burning Springs (S23)**, where the percentage of recommended reviews drops to 56.6%, likely due to player dissatisfaction with the game's progression and storage system [#213890050][#239798198]."
+    },
+    {
+      "query_id": "q07",
+      "review_id": 239798198,
+      "sentence": "The decline in recommendations in **World Pets (S27)** is also notable, with only 47.6% of reviews recommending the game, possibly due to ongoing issues with the game's monetization and storage system [#239798198]."
+    },
+    {
+      "query_id": "q13",
+      "review_id": 197008444,
+      "sentence": "[#237820837][#197008444]"
+    },
+    {
+      "query_id": "q13",
+      "review_id": 188094755,
+      "sentence": "[#239085225][#187848299][#188094755]"
+    },
+    {
+      "query_id": "q15",
+      "review_id": 220699363,
+      "sentence": "These issues are described as being ignored by developers, with players feeling frustrated and unsupported [#220699363][#223357452][#222115234]."
+    },
+    {
+      "query_id": "q15",
+      "review_id": 223357452,
+      "sentence": "These issues are described as being ignored by developers, with players feeling frustrated and unsupported [#220699363][#223357452][#222115234]."
+    },
+    {
+      "query_id": "q15",
+      "review_id": 222927150,
+      "sentence": "These issues are described as being engine-based and difficult to resolve, with some players noting that even high-end hardware struggles to run the game smoothly [#201383494][#222927150]."
+    },
+    {
+      "query_id": "q16",
+      "review_id": 243609278,
+      "sentence": "[#244506468][#243609278]"
+    },
+    {
+      "query_id": "q19",
+      "review_id": 229651186,
+      "sentence": "Players are expressing mixed feelings about the story, with some praising it as \"peak\" and others finding it \"boring\" or \"depressing\" [#212844142][#229651186]."
+    },
+    {
+      "query_id": "q19",
+      "review_id": 229287111,
+      "sentence": "Some reviews mention that the story is \"not fun or joyful\" and that the characters and dialogue choices are unappealing [#229287111][#232466340]."
+    },
+    {
+      "query_id": "q19",
+      "review_id": 232466340,
+      "sentence": "Some reviews mention that the story is \"not fun or joyful\" and that the characters and dialogue choices are unappealing [#229287111][#232466340]."
+    },
+    {
+      "query_id": "q21",
+      "review_id": 205230900,
+      "sentence": "Players report frequent issues with corvettes disappearing, parts being deleted, and gameplay mechanics like ship upgrades and tool management being unreliable [#207112090][#203811555][#203628892][#205230900][#205649078]."
+    },
+    {
+      "query_id": "q22",
+      "review_id": 244099331,
+      "sentence": "Other rising complaints include frustration with the game's repetitive and boring gameplay loop [#243286492], and general dissatisfaction with the game's optimization and performance [#243277555][#244099331]."
+    },
+    {
+      "query_id": "q25",
+      "review_id": 242938423,
+      "sentence": "- **Lack of Meaningful Content:** The gameplay is perceived as repetitive and boring, with many players finding the loop of \"go get the item\" unengaging [#242938423][#243286492]."
+    },
+    {
+      "query_id": "q26",
+      "review_id": 219754474,
+      "sentence": "- **Performance issues** such as lag and crashes are reported, especially after extended playtime [#221608252][#219754474]."
+    },
+    {
+      "query_id": "q30",
+      "review_id": 243482512,
+      "sentence": "- **Difficulty and Progression Issues:** Some players find the game too easy, especially on hard difficulty, and note that progression through quests is slow and frustrating [#243482512][#244519834]."
+    },
+    {
+      "query_id": "q30",
+      "review_id": 243482512,
+      "sentence": "- **Atmosphere and Visuals:** The game's atmosphere, environment, and visuals are praised, with many players finding the world of Night City memorable and immersive [#239954092][#243482512]."
+    },
+    {
+      "query_id": "q31",
+      "review_id": 221239702,
+      "sentence": "**Gameplay Mechanics**: The game's mechanics, such as the auto-targeting and auto-flight features, are seen as overly intrusive and frustrating, making the gameplay feel like it's being done for the player rather than the player being in control [#218244723][#221239702]."
+    },
+    {
+      "query_id": "q31",
+      "review_id": 219438761,
+      "sentence": "The game feels like a grind with no clear goals or sense of accomplishment [#219438761][#219754474]."
+    },
+    {
+      "query_id": "q34",
+      "review_id": 198765053,
+      "sentence": "**Story / boring / feels** (10.5% of complaints): Players find the story repetitive and the characters shallow, with many feeling the gameplay is generic and lacks immersion [#208859296][#198765053]."
+    },
+    {
+      "query_id": "q34",
+      "review_id": 224256735,
+      "sentence": "**Crashes / crashing / update** (7.7% of complaints): Frequent crashes and instability, especially after patch 2.5, are a major issue, with some players reporting the game becomes unplayable [#224256735][#243538320]."
+    },
+    {
+      "query_id": "q35",
+      "review_id": 214044496,
+      "sentence": "[#217391951][#214044496][#216036073]"
+    },
+    {
+      "query_id": "q35",
+      "review_id": 216036073,
+      "sentence": "[#217391951][#214044496][#216036073]"
+    },
+    {
+      "query_id": "q35",
+      "review_id": 217978937,
+      "sentence": "[#217978937][#217139945]"
+    },
+    {
+      "query_id": "q38",
+      "review_id": 214048129,
+      "sentence": "[#214048129][#236356432][#218176706]"
+    },
+    {
+      "query_id": "q38",
+      "review_id": 229651186,
+      "sentence": "[#212844142][#215934186][#229651186]"
+    },
+    {
+      "query_id": "q38",
+      "review_id": 230019252,
+      "sentence": "[#230019252][#212892864][#205624686]"
+    },
+    {
+      "query_id": "q38",
+      "review_id": 212892864,
+      "sentence": "[#230019252][#212892864][#205624686]"
+    },
+    {
+      "query_id": "q38",
+      "review_id": 205624686,
+      "sentence": "[#230019252][#212892864][#205624686]"
+    },
+    {
+      "query_id": "q44",
+      "review_id": 243261595,
+      "sentence": "- Technical issues and bugs that have made the game unplayable [#243394891][#243261595][#243277555]."
+    },
+    {
+      "query_id": "q44",
+      "review_id": 243277555,
+      "sentence": "- Technical issues and bugs that have made the game unplayable [#243394891][#243261595][#243277555]."
+    },
+    {
+      "query_id": "q45",
+      "review_id": 240677920,
+      "sentence": "They note that while some bugs have been fixed, the game still lacks promised features and has had features removed without explanation [#236356432][#240677920]."
+    },
+    {
+      "query_id": "q45",
+      "review_id": 243609278,
+      "sentence": "**Story / Great / World**: On the positive side, many players praise the game's world-building and story, calling it \"beautiful\" and \"unforgettable.\" They highlight the immersive world of Night City and the emotional depth of the narrative [#243609278][#212844142]."
+    },
+    {
+      "query_id": "q45",
+      "review_id": 230019252,
+      "sentence": "They find the storyline confusing or unsatisfying [#230019252][#242529251]."
+    },
+    {
+      "query_id": "q45",
+      "review_id": 242529251,
+      "sentence": "They find the storyline confusing or unsatisfying [#230019252][#242529251]."
+    }
+  ]
+}
