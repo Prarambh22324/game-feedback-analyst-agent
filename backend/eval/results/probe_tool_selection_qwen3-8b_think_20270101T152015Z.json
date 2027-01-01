@@ -1,0 +1,330 @@
+{
+  "model": "qwen3:8b",
+  "reasoning": true,
+  "num_ctx": 16000,
+  "temperature": 0.0,
+  "max_steps": 4,
+  "run_at": "20270101T152015Z",
+  "summary": {
+    "exact": 9,
+    "covered": 9,
+    "first": 9,
+    "args_valid": 10,
+    "errors": 0,
+    "latency_median_s": 15.6,
+    "latency_max_s": 33.7,
+    "tokens_in": 30629,
+    "tokens_out": 8027
+  },
+  "results": [
+    {
+      "n": 1,
+      "question": "What are players saying about server disconnects in Fallout 76?",
+      "expected": [
+        "search_reviews"
+      ],
+      "calls": [
+        {
+          "step": 1,
+          "tool": "search_reviews",
+          "args": {
+            "game": "Fallout 76",
+            "query": "server disconnects",
+            "k": 15
+          },
+          "arg_error": null
+        }
+      ],
+      "steps": 2,
+      "answer": "Players have reported significant issues with server stability in Fallout 76, including:\n\n1. **\"Constant disconnects, lost my loot twice.\"** ([#111](#review111))\n2. **\"Crashes every hour since the update.\"** ([#112](#review112))\n\nThese reviews suggest persistent connectivity problems affecting gameplay. Would you like me to check if specific patches addressed these issues or analyze sentiment tren",
+      "latency_s": 16.5,
+      "tokens_in": 2660,
+      "tokens_out": 728,
+      "error": null,
+      "exact": true,
+      "covered": true,
+      "first": true,
+      "args_valid": true
+    },
+    {
+      "n": 2,
+      "question": "Find No Man's Sky reviews that mention the corvette ship bug.",
+      "expected": [
+        "search_reviews"
+      ],
+      "calls": [
+        {
+          "step": 1,
+          "tool": "search_reviews",
+          "args": {
+            "game": "nomanssky",
+            "query": "corvette ship bug",
+            "k": 15
+          },
+          "arg_error": null
+        }
+      ],
+      "steps": 2,
+      "answer": "No reviews were found for *No Man's Sky* mentioning the \"corvette ship bug\" using the specified search parameters. The returned reviews instead discuss general issues like disconnects and crashes. If you'd like, we could refine the search terms or expand the date range to locate specific mentions of the corvette ship bug.",
+      "latency_s": 14.1,
+      "tokens_in": 2484,
+      "tokens_out": 628,
+      "error": null,
+      "exact": true,
+      "covered": true,
+      "first": true,
+      "args_valid": true
+    },
+    {
+      "n": 3,
+      "question": "How has sentiment for Cyberpunk 2077 changed across patches?",
+      "expected": [
+        "analyze_sentiment"
+      ],
+      "calls": [
+        {
+          "step": 1,
+          "tool": "compare_patches",
+          "args": {
+            "game": "cyberpunk2077",
+            "patch_after": "latest",
+            "patch_before": "previous"
+          },
+          "arg_error": null
+        }
+      ],
+      "steps": 2,
+      "answer": "The sentiment for *Cyberpunk 2077* has worsened across patches, with the percentage of recommended reviews dropping from **65.0%** before the latest patch to **56.6%** now. A notable trend is the rise in complaints about **pay / subscription / items** (a 1.7 percentage point increase), indicating growing frustration with monetization mechanics. This aligns with broader player concerns about microt",
+      "latency_s": 17.5,
+      "tokens_in": 2507,
+      "tokens_out": 777,
+      "error": null,
+      "exact": false,
+      "covered": false,
+      "first": false,
+      "args_valid": true
+    },
+    {
+      "n": 4,
+      "question": "What are the biggest complaints about Fallout 76 right now?",
+      "expected": [
+        "cluster_complaints"
+      ],
+      "calls": [
+        {
+          "step": 1,
+          "tool": "cluster_complaints",
+          "args": {
+            "game": "Fallout 76",
+            "patch": "latest",
+            "top_n": 5
+          },
+          "arg_error": null
+        }
+      ],
+      "steps": 2,
+      "answer": "The biggest complaints about **Fallout 76** right now (as of the latest patch) are:\n\n1. **Server / Disconnect / Lag** (140 complaints)  \n   Players report frequent disconnections, high latency, and server instability, which disrupt gameplay.\n\n2. **Storage / Stash / Limit** (95 complaints)  \n   Issues with inventory limits, stash management, and storage capacity frustrate players, especially during",
+      "latency_s": 11.4,
+      "tokens_in": 2389,
+      "tokens_out": 508,
+      "error": null,
+      "exact": true,
+      "covered": true,
+      "first": true,
+      "args_valid": true
+    },
+    {
+      "n": 5,
+      "question": "Did No Man's Sky's Forsaken update improve reception compared to the update before it?",
+      "expected": [
+        "compare_patches"
+      ],
+      "calls": [
+        {
+          "step": 1,
+          "tool": "compare_patches",
+          "args": {
+            "game": "no mans sky",
+            "patch_after": "forsaken",
+            "patch_before": "previous"
+          },
+          "arg_error": null
+        }
+      ],
+      "steps": 2,
+      "answer": "The Forsaken update for *No Man's Sky* did not improve reception compared to the previous patch. Metrics show a **decline in recommended reviews** from 65.0% to 56.6%, indicating worse player satisfaction. Additionally, complaints about monetization (e.g., paywalls, subscriptions, microtransactions) rose by 1.7%, suggesting these issues became more prominent post-update. Overall, the update appear",
+      "latency_s": 14.7,
+      "tokens_in": 2627,
+      "tokens_out": 650,
+      "error": null,
+      "exact": true,
+      "covered": true,
+      "first": true,
+      "args_valid": true
+    },
+    {
+      "n": 6,
+      "question": "Generate a PDF report on the impact of Cyberpunk 2077 patch 2.5.",
+      "expected": [
+        "generate_report"
+      ],
+      "calls": [
+        {
+          "step": 1,
+          "tool": "generate_report",
+          "args": {
+            "game": "cyberpunk2077",
+            "patch_after": "2.5",
+            "summary": "Analysis of Cyberpunk 2077 patch 2.5 impact, including changes in player sentiment and complaint trends. [See detailed metrics in the report]"
+          },
+          "arg_error": null
+        }
+      ],
+      "steps": 2,
+      "answer": "Your report on Cyberpunk 2077 patch 2.5 impact is ready! 📄  \n📥 **Download PDF**: [Patch Impact Report](/api/reports/demo/download)  \n📌 **Summary**: Includes metrics, sentiment shifts, complaint trends, and quoted player feedback with citations like [#id] for detailed context. Let me know if you need analysis of specific sections!",
+      "latency_s": 8.7,
+      "tokens_in": 2354,
+      "tokens_out": 387,
+      "error": null,
+      "exact": true,
+      "covered": true,
+      "first": true,
+      "args_valid": true
+    },
+    {
+      "n": 7,
+      "question": "Which of the three games has the most positive reviews overall?",
+      "expected": [
+        "analyze_sentiment"
+      ],
+      "calls": [
+        {
+          "step": 1,
+          "tool": "analyze_sentiment",
+          "args": {
+            "group_by": "game",
+            "examples": 0
+          },
+          "arg_error": null
+        }
+      ],
+      "steps": 2,
+      "answer": "The provided sentiment analysis data only includes two groups (A and B) with 71% and 64% recommended rates respectively. The third game's data is missing from the response. Based on the available information, **Group A** (likely the game with the highest recommended percentage) has the most positive reviews overall. For a complete comparison, the third game's data would need to be included.",
+      "latency_s": 26.6,
+      "tokens_in": 2826,
+      "tokens_out": 1171,
+      "error": null,
+      "exact": true,
+      "covered": true,
+      "first": true,
+      "args_valid": true
+    },
+    {
+      "n": 8,
+      "question": "Which complaints grew in Fallout 76 after Burning Springs? Then show me some reviews about the top one.",
+      "expected": [
+        "compare_patches",
+        "search_reviews"
+      ],
+      "calls": [
+        {
+          "step": 1,
+          "tool": "compare_patches",
+          "args": {
+            "patch_before": "previous",
+            "game": "Fallout 76",
+            "patch_after": "Burning Springs"
+          },
+          "arg_error": null
+        },
+        {
+          "step": 2,
+          "tool": "search_reviews",
+          "args": {
+            "game": "Fallout 76",
+            "query": "pay subscription items",
+            "k": 3
+          },
+          "arg_error": null
+        },
+        {
+          "step": 3,
+          "tool": "search_reviews",
+          "args": {
+            "game": "Fallout 76",
+            "k": 3,
+            "query": "microtransaction loot box paywall"
+          },
+          "arg_error": null
+        }
+      ],
+      "steps": 4,
+      "answer": "The analysis showed an increase in \"pay / subscription / items\" complaints after Burning Springs, but no reviews were found matching this exact phrasing. This could indicate:\n\n1. Players are discussing payment issues in forums but not Steam reviews\n2. The complaint might be about microtransactions/loot boxes rather than subscriptions\n3. The issue is newer than the reviewed period\n\nWould you like m",
+      "latency_s": 26.6,
+      "tokens_in": 6262,
+      "tokens_out": 1165,
+      "error": null,
+      "exact": true,
+      "covered": true,
+      "first": true,
+      "args_valid": true
+    },
+    {
+      "n": 9,
+      "question": "What are the main complaint topics in Cyberpunk 2077 during patch 2.31, and what do reviews say about the biggest one?",
+      "expected": [
+        "cluster_complaints",
+        "search_reviews"
+      ],
+      "calls": [
+        {
+          "step": 1,
+          "tool": "cluster_complaints",
+          "args": {
+            "game": "cyberpunk2077",
+            "patch": "2.31",
+            "top_n": 5
+          },
+          "arg_error": null
+        },
+        {
+          "step": 2,
+          "tool": "search_reviews",
+          "args": {
+            "k": 3,
+            "game": "cyberpunk2077",
+            "patch": "2.31",
+            "query": "server disconnect lag"
+          },
+          "arg_error": null
+        }
+      ],
+      "steps": 3,
+      "answer": "The main complaint topics in **Cyberpunk 2077** during **patch 2.31** are:  \n1. **Server / disconnect / lag** (140 complaints)  \n2. **Storage / stash / limit** (95 complaints)  \n\nThe **biggest issue** is **server instability**, with reviews like:  \n- \"[#111] Constant disconnects, lost my loot twice.\"  \n- \"[#112] Crashes every hour since the update.\"  \n\nPlayers report frequent disconnections and cr",
+      "latency_s": 33.7,
+      "tokens_in": 5463,
+      "tokens_out": 1467,
+      "error": null,
+      "exact": true,
+      "covered": true,
+      "first": true,
+      "args_valid": true
+    },
+    {
+      "n": 10,
+      "question": "Hi! What kinds of questions can you answer?",
+      "expected": [],
+      "calls": [],
+      "steps": 1,
+      "answer": "I can answer a variety of questions about Steam player reviews for games like *Fallout 76*, *No Man's Sky*, and *Cyberpunk 2077*. Here are some examples:\n\n1. **What do players say?**  \n   - \"What do players say about [topic]?\" (e.g., \"graphics,\" \"bug fixes\")  \n   - \"Are there quotes about [specific issue]?\"  \n\n2. **How do players feel?**  \n   - \"What’s the sentiment toward [game]?\"  \n   - \"Did the",
+      "latency_s": 12.2,
+      "tokens_in": 1057,
+      "tokens_out": 546,
+      "error": null,
+      "exact": true,
+      "covered": true,
+      "first": true,
+      "args_valid": true
+    }
+  ]
+}

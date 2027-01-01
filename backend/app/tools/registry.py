@@ -50,9 +50,10 @@ TOOLS: dict[str, ToolSpec] = {
         ToolSpec(
             "analyze_sentiment",
             "Sentiment and recommendation statistics computed in the database: review count, "
-            "% recommended, average sentiment and negative/neutral/positive shares, grouped by "
-            "patch, month, game or overall. Use it for 'how do players feel', trends over time "
-            "or versions, and comparing games. Includes a few example reviews.",
+            "% recommended, average sentiment and negative/neutral/positive shares. Use it for "
+            "'how do players feel', for trends across ALL patches or months (group_by=patch or "
+            "month), and to compare games (omit game, group_by=game: one call covers all "
+            "games). Includes a few example reviews.",
             SentimentInput,
             analyze_sentiment,
         ),
@@ -67,10 +68,11 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "compare_patches",
-            "Before-vs-after comparison of two patches of one game: change in % recommended, "
-            "sentiment and % negative with significance tests, and which complaint topics grew "
-            "or shrank (as a share of reviews). Defaults to the latest patch vs the one before. "
-            "Use it for 'did patch X help or hurt', 'what changed after the update'.",
+            "Compares exactly TWO patches of one game, before vs after: change in % "
+            "recommended, sentiment and % negative with significance tests, and which complaint "
+            "topics grew or shrank. Defaults to the latest patch vs the one before it. Use it "
+            "for 'did patch X help or hurt' or 'what changed after the update'. For a trend "
+            "across many patches use analyze_sentiment instead.",
             CompareInput,
             compare_patches,
         ),
@@ -78,8 +80,9 @@ TOOLS: dict[str, ToolSpec] = {
             "generate_report",
             "Create a downloadable PDF patch-impact report for one game (metrics, sentiment by "
             "patch, complaint topics that grew or shrank, quoted evidence). Use only when the "
-            "user asks for a report, PDF or document. You may pass a short summary with [#id] "
-            "citations.",
+            "user asks for a report, PDF or document. The report gathers its own data. Pass "
+            "summary only if you already have tool results in this conversation to base it "
+            "on; otherwise leave it out.",
             ReportInput,
             generate_report,
         ),

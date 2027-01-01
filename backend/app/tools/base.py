@@ -108,6 +108,9 @@ async def list_patches(session: AsyncSession, game_id: int) -> list[PatchRow]:
     return [PatchRow(*r) for r in rows]
 
 
+PREVIOUS_WORDS = ("previous", "prior", "second latest", "before", "the one before")
+
+
 def match_patch(patches: list[PatchRow], query: str) -> PatchRow:
     """Pure matching rule, separate from the DB so it can be unit-tested.
 
@@ -119,7 +122,7 @@ def match_patch(patches: list[PatchRow], query: str) -> PatchRow:
     q = _norm(query)
     if q in ("latest", "current", "newest", "last"):
         return patches[-1]
-    if q in ("previous", "prior", "second latest"):
+    if q in PREVIOUS_WORDS:
         if len(patches) < 2:
             raise ToolError("There is no patch before the latest one.")
         return patches[-2]

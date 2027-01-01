@@ -21,7 +21,7 @@ from app.tools.base import (
     truncate,
 )
 from app.tools.clustering import ctfidf_terms, k_for
-from app.tools.patch_compare import bh_adjust, sig2, two_proportion_p
+from app.tools.patch_compare import _pick, bh_adjust, sig2, two_proportion_p
 from app.tools.report import safe
 from app.tools.search import rrf
 
@@ -51,6 +51,13 @@ PATCHES = [
 )
 def test_match_patch(query, expected):
     assert match_patch(PATCHES, query).version == expected
+
+
+@pytest.mark.parametrize("before", [None, "previous", "the one before"])
+def test_compare_previous_is_relative_to_patch_after(before):
+    # regression: the probe's model sent patch_before="previous" with an older patch_after
+    b, a = _pick(PATCHES, "S23", before)
+    assert (b.version, a.version) == ("2.31", "Burning Springs (S23)")
 
 
 def test_match_patch_unknown_lists_options():

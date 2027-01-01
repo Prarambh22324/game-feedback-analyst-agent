@@ -20,12 +20,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.tools.base import (
     MIN_SAMPLE,
+    PREVIOUS_WORDS,
     REVIEW_COLUMNS,
     GameRow,
     PatchRow,
     ToolContext,
     ToolError,
     ToolResult,
+    _norm,
     list_patches,
     match_patch,
     read_only,
@@ -124,7 +126,8 @@ class CompareResult(ToolResult):
 
 def _pick(patches: list[PatchRow], after_q: str, before_q: str | None) -> tuple[PatchRow, PatchRow]:
     after = match_patch(patches, after_q)
-    if before_q:
+    # "previous" here means the patch before patch_after, not the second-newest overall.
+    if before_q and _norm(before_q) not in PREVIOUS_WORDS:
         before = match_patch(patches, before_q)
     else:
         i = patches.index(after)

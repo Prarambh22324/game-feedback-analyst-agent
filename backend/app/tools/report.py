@@ -36,7 +36,9 @@ class ReportInput(BaseModel):
     patch_after: str = Field("latest", description="Newer patch (version, name or 'latest').")
     patch_before: str | None = Field(None, description="Older patch; default: the one before.")
     summary: str | None = Field(
-        None, max_length=4000, description="Optional short written summary citing [#id]s."
+        None,
+        max_length=4000,
+        description="Optional. Only from tool results already seen; cite reviews as [#id].",
     )
 
 
