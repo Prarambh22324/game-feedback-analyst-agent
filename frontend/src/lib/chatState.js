@@ -12,6 +12,7 @@ export function newAssistantMessage(question) {
     streamText: "", // tokens of the current step, shown while the answer is being written
     answer: null, // final, citation-checked answer
     citations: null,
+    verifying: false, // the citation verifier is checking the answer
     usage: null,
     error: null,
   };
@@ -47,9 +48,12 @@ export function applyEvent(msg, ev) {
             : t,
         ),
       };
+    case "verify_start":
+      return { ...msg, verifying: true };
     case "final":
       return {
         ...msg,
+        verifying: false,
         answer: ev.answer,
         citations: ev.citations,
         usage: ev.usage,

@@ -48,4 +48,45 @@ describe("answer rendering", () => {
     );
     expect(getByText("1 invalid citation removed · 1 sentence without a citation")).toBeTruthy();
   });
+
+  it("reports verifier results: counts, removed citations and unsupported sentences", () => {
+    const citations = {
+      kept: [1],
+      removed: [],
+      uncited_sentences: [],
+      verification: {
+        checked: 3,
+        supported: 1,
+        removed: [
+          { review_id: 2, claim: "Players report disconnects." },
+          { review_id: 3, claim: "Players love the stash." },
+        ],
+        unsupported_claims: ["Players love the stash."],
+        unverified: 0,
+        error: null,
+      },
+    };
+    const { container } = render(
+      <AnswerView text="Players report disconnects [#1]. Players love the stash." citations={citations}
+        onCite={() => {}} />,
+    );
+    const text = container.textContent;
+    expect(text).toContain("1 of 3 citations verified");
+    expect(text).toContain("2 removed as unsupported");
+    expect(text).toContain("#2: “Players report disconnects.”");
+    expect(text).toContain("treat them as unverified");
+  });
+
+  it("says plainly when the citation check could not run", () => {
+    const citations = {
+      kept: [1],
+      removed: [],
+      verification: { checked: 1, supported: 0, removed: [], unsupported_claims: [],
+        unverified: 1, error: "verifier unavailable (TimeoutError)" },
+    };
+    const { container } = render(<AnswerView text="A [#1]." citations={citations} onCite={() => {}} />);
+    expect(container.textContent).toContain("Citations not verified");
+    expect(container.textContent).toContain("could not run");
+  });
 });
+

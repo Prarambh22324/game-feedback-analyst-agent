@@ -30,6 +30,10 @@ export default function AnswerView({ text, citations, onCite }) {
   const blocks = parseAnswer(text);
   const removed = citations?.removed ?? [];
   const uncited = citations?.uncited_sentences ?? [];
+  const ver = citations?.verification ?? null;
+  const dropped = ver?.removed ?? [];
+  const unsupported = ver?.unsupported_claims ?? [];
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
   return (
     <div className="answer">
@@ -70,10 +74,15 @@ export default function AnswerView({ text, citations, onCite }) {
         </div>
       )}
 
-      {(removed.length > 0 || uncited.length > 0) && (
+      {(ver || removed.length > 0 || uncited.length > 0) && (
         <details className="evidence-note">
           <summary>
             {[
+              ver &&
+                (ver.error
+                  ? "Citations not verified"
+                  : `${ver.supported} of ${plural(ver.checked, "citation")} verified`),
+              dropped.length > 0 && `${dropped.length} removed as unsupported`,
               removed.length > 0 &&
                 `${removed.length} invalid citation${removed.length > 1 ? "s" : ""} removed`,
               uncited.length > 0 &&
@@ -82,6 +91,35 @@ export default function AnswerView({ text, citations, onCite }) {
               .filter(Boolean)
               .join(" · ")}
           </summary>
+          {ver && (
+            <p>
+              {ver.error
+                ? `The citation check could not run (${ver.error}), so the citations below were not checked against their reviews.`
+                : "Each citation was checked by the model against the review it points to. The check is a model judgement, and it can be wrong."}
+            </p>
+          )}
+          {dropped.length > 0 && (
+            <>
+              <p>These citations were removed because the review does not support the sentence:</p>
+              <ul>
+                {dropped.map((d, i) => (
+                  <li key={i}>
+                    #{d.review_id}: “{d.claim}”
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {unsupported.length > 0 && (
+            <>
+              <p>No cited review supports these sentences, so treat them as unverified:</p>
+              <ul>
+                {unsupported.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ul>
+            </>
+          )}
           {removed.length > 0 && (
             <p>
               The model cited review IDs that no tool returned in this run, so they were removed:{" "}

@@ -334,13 +334,15 @@ def args_valid(tool: str, args: dict) -> bool:
         return False
 
 
-async def eval_agent(limit: int | None, only: set[str] | None) -> None:
+async def eval_agent(
+    limit: int | None, only: set[str] | None, queries_file: Path, tag: str, verify: bool
+) -> None:
     from app.agent.loop import Agent
     from app.models.embeddings import Embedder
     from app.models.providers import make_chat_model
 
     s = get_settings()
-    queries = read_jsonl(EVAL_DIR / "test_queries.jsonl")
+    queries = read_jsonl(queries_file)
     if only:
         queries = [q for q in queries if q["id"] in only]
     if limit:
@@ -348,7 +350,10 @@ async def eval_agent(limit: int | None, only: set[str] | None) -> None:
     embedder = Embedder(s.embed_model, s.ml_device, s.ml_batch_size)
     await asyncio.to_thread(embedder.embed_query, "warm up")
     ctx = ToolContext(sessionmaker=get_sessionmaker(), settings=s, embedder=embedder)
-    agent = Agent(ctx, make_chat_model(s), provider=s.llm_provider, model=s.llm_model)
+    from app.agent.loop import AgentConfig
+
+    cfg = AgentConfig(num_ctx=s.llm_num_ctx, verify=verify)
+    agent = Agent(ctx, make_chat_model(s), provider=s.llm_provider, model=s.llm_model, config=cfg)
 
     results = []
     for q in queries:
@@ -430,11 +435,13 @@ async def eval_agent(limit: int | None, only: set[str] | None) -> None:
         "model": s.llm_model,
         "num_ctx": s.llm_num_ctx,
         "search_mode": s.search_mode,
-        "queries_file_sha256": sha256(EVAL_DIR / "test_queries.jsonl"),
+        "queries_file": queries_file.name,
+        "queries_file_sha256": sha256(queries_file),
+        "verifier": verify,
         "summary": summary,
         "results": results,
     }
-    path = write_result("agent", payload)
+    path = write_result(tag, payload)
     print_agent_summary(summary)
     print(f"wrote {path}")
     n = await write_citation_sheet(results, path.stem)
@@ -572,6 +579,139 @@ def eval_citations(sheet: Path) -> None:
     )
 
 
+# ---------------------------------------------------------------- verifier
+
+
+async def eval_verifier(results_path: Path, sheet: Path, negatives: bool) -> None:
+    """Run the citation verifier's judge over answers whose citations are already labelled,
+    and compare its verdicts with the labels. Same answers, so on vs off differs only by the
+    verifier. `negatives` (dev only) adds each claim paired with a review cited for a
+    different question: known mismatches, to check the judge can say no."""
+    from app.agent.verifier import extract_claims, judge
+    from app.models.providers import make_chat_model
+    from app.tools.base import fetch_reviews
+
+    s = get_settings()
+    results = json.loads(results_path.read_text("utf-8"))["results"]
+    labels: dict[str, list[dict]] = {}
+    for r in read_csv(sheet):
+        labels.setdefault(r["query_id"], []).append(r)
+    llm = make_chat_model(s)
+    rng = random.Random(SEED)
+    all_cited = [(r["id"], int(x["review_id"])) for r in results for x in labels.get(r["id"], [])]
+
+    rows, lat, tok_in, tok_out, mismatched = [], [], 0, 0, []
+    for r in results:
+        claims = extract_claims(r["answer"] or "")
+        pairs = [(c.text, rid) for c in claims for rid in c.ids]
+        gold = labels.get(r["id"], [])
+        if not pairs:
+            continue
+        if [p[1] for p in pairs] != [int(g["review_id"]) for g in gold]:
+            mismatched.append(r["id"])
+            continue
+        items = [
+            (text_, rid, int(g["supports"]), "real")
+            for (text_, rid), g in zip(pairs, gold, strict=True)
+        ]
+        if negatives:
+            for c in claims:
+                other = [rid for q, rid in all_cited if q != r["id"] and rid not in c.ids]
+                items.append((c.text, rng.choice(other), 0, "swapped"))
+        async with get_sessionmaker()() as session:
+            revs = {x.review_id: x for x in await fetch_reviews(session, [i[1] for i in items])}
+        t0 = time.perf_counter()
+        got, usage, err = await judge(
+            [(i[0], revs[i[1]]) for i in items], llm, question=r["question"]
+        )
+        real = [g for g, i in zip(got, items, strict=True) if i[3] == "real"]
+        lat.append(round((time.perf_counter() - t0) * 1000 * len(real) / len(items)))
+        tok_in += usage["input_tokens"]
+        tok_out += usage["output_tokens"]
+        for i, g in zip(items, got, strict=True):
+            rows.append(
+                {
+                    "query_id": r["id"],
+                    "review_id": i[1],
+                    "claim": i[0],
+                    "gold": i[2],
+                    "kind": i[3],
+                    "verdict": g,
+                    "error": err,
+                }
+            )
+        print(
+            f"{r['id']}: {sum(g is False for g in real)}/{len(real)} removed"
+            + (f"  ERROR {err}" if err else ""),
+            flush=True,
+        )
+
+    def stats(sub: list[dict]) -> dict:
+        n = len(sub)
+        good = [x for x in sub if x["gold"] == 1]
+        bad = [x for x in sub if x["gold"] == 0]
+        kept = [x for x in sub if x["verdict"] is not False]
+        removed = [x for x in sub if x["verdict"] is False]
+        k_good = sum(x["gold"] for x in kept)
+        return {
+            "n": n,
+            "unsupported_in_labels": len(bad),
+            "judge_accuracy": round(
+                sum((x["verdict"] is True) == (x["gold"] == 1) for x in sub) / n, 4
+            )
+            if n
+            else None,
+            "bad_caught": f"{sum(x['verdict'] is False for x in bad)}/{len(bad)}",
+            "bad_caught_rate_ci95": wilson(sum(x["verdict"] is False for x in bad), len(bad)),
+            "good_removed": f"{sum(x['verdict'] is False for x in good)}/{len(good)}",
+            "removals_that_were_right": f"{sum(x['gold'] == 0 for x in removed)}/{len(removed)}",
+            "unjudged": sum(x["verdict"] is None for x in sub),
+            "citation_accuracy_off": round(len(good) / n, 4) if n else None,
+            "citation_accuracy_off_ci95": wilson(len(good), n),
+            "citation_accuracy_on": round(k_good / len(kept), 4) if kept else None,
+            "citation_accuracy_on_ci95": wilson(k_good, len(kept)),
+            "citations_kept_on": len(kept),
+        }
+
+    real_rows = [x for x in rows if x["kind"] == "real"]
+    lat_sorted = sorted(lat)
+    payload = {
+        "kind": "verifier",
+        "created_at": datetime.now(UTC).isoformat(),
+        "model": s.llm_model,
+        "results_file": results_path.name,
+        "labels_file": sheet.name,
+        "real": stats(real_rows),
+        "swapped_negatives": stats([x for x in rows if x["kind"] == "swapped"])
+        if negatives
+        else None,
+        "latency_ms_per_answer": {
+            "median": lat_sorted[len(lat_sorted) // 2] if lat_sorted else None,
+            "max": lat_sorted[-1] if lat_sorted else None,
+        },
+        "tokens": {"prompt": tok_in, "completion": tok_out},
+        "misaligned_answers": mismatched,
+        "pairs": [{k: v for k, v in x.items() if k != "claim"} for x in rows],
+    }
+    path = write_result("verifier" if not negatives else "dev_verifier", payload)
+    print(
+        json.dumps(
+            {
+                k: payload[k]
+                for k in (
+                    "real",
+                    "swapped_negatives",
+                    "latency_ms_per_answer",
+                    "tokens",
+                    "misaligned_answers",
+                )
+            },
+            indent=1,
+        )
+    )
+    print(f"wrote {path}")
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -582,9 +722,17 @@ async def main(a: argparse.Namespace) -> None:
         elif a.cmd == "sentiment":
             await eval_sentiment()
         elif a.cmd == "agent":
-            await eval_agent(a.limit, set(a.only.split(",")) if a.only else None)
+            await eval_agent(
+                a.limit,
+                set(a.only.split(",")) if a.only else None,
+                Path(a.queries) if a.queries else EVAL_DIR / "test_queries.jsonl",
+                a.tag,
+                a.verify,
+            )
         elif a.cmd == "citations":
             eval_citations(Path(a.sheet))
+        elif a.cmd == "verifier":
+            await eval_verifier(Path(a.results), Path(a.sheet), a.negatives)
     finally:
         await get_engine().dispose()
 
@@ -599,6 +747,13 @@ if __name__ == "__main__":
     ag = sub.add_parser("agent")
     ag.add_argument("--limit", type=int)
     ag.add_argument("--only", help="comma-separated query ids, e.g. q01,q07")
+    ag.add_argument("--queries", help="JSONL file (default data/eval/test_queries.jsonl)")
+    ag.add_argument("--tag", default="agent", help="results file prefix")
+    ag.add_argument("--verify", action="store_true", help="turn the citation verifier on")
     ci = sub.add_parser("citations")
     ci.add_argument("sheet")
+    ve = sub.add_parser("verifier")
+    ve.add_argument("results", help="agent results JSON whose citations are labelled")
+    ve.add_argument("sheet", help="citation sheet with 'supports' filled in")
+    ve.add_argument("--negatives", action="store_true", help="dev only: add swapped pairs")
     asyncio.run(main(p.parse_args()))

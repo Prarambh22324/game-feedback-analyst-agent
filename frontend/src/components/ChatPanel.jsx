@@ -30,7 +30,12 @@ function AssistantMessage({ msg, onCite }) {
       {msg.answer ? (
         <AnswerView text={msg.answer} citations={msg.citations} onCite={onCite} />
       ) : msg.streamText ? (
-        <p className="streaming">{msg.streamText}</p>
+        <>
+          <p className="streaming">{msg.streamText}</p>
+          {msg.verifying && (
+            <p className="thinking">Checking each citation against its review…</p>
+          )}
+        </>
       ) : writing ? (
         <p className="thinking">{msg.tools.length ? "Reading the results…" : "Thinking…"}</p>
       ) : null}

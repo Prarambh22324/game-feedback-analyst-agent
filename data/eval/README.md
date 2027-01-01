@@ -129,3 +129,19 @@ Fill in `label` with exactly one of `negative`, `neutral` or `positive`:
 It's a random sample, so most rows will be positive, as in the real data. Per-class numbers for `neutral` will have wide intervals, and the report will say so.
 
 To re-create the sheet (for example with a different size), use `--out new_file.csv`. The script never overwrites an existing sheet. When you're done, run `export-labels` (see the top of this file).
+
+---
+
+## 4. Citation labels and the verifier's dev set
+
+- `citation_labels_agent_20270101T172813Z.csv`: the **test** labels. For each sentence in the 50 test answers, one row per cited review, with `supports` set to 1 or 0. It holds the model's sentences and review IDs, not review text.
+- `dev_queries.jsonl` and `citation_labels_dev_agent_20270101T174212Z.csv`: the **dev** set. These are the 10 probe questions, which are kept out of the test set, with their 38 labelled citations. The verifier's judge prompt was developed only on these. It was frozen before being run on the test labels.
+
+To re-score the verifier on the frozen answers:
+
+```
+cd backend
+uv run python -m scripts.evaluate verifier eval/results/agent_20270101T172813Z.json ../data/eval/sheets/agent_20270101T172813Z_citations.csv
+```
+
+The labelled sheets in `sheets/` hold review text, so they stay local. To rebuild one from a committed labels file, run `evaluate agent` again, or join the labels to the database by `review_id`.

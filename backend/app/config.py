@@ -37,6 +37,7 @@ class Settings(BaseSettings):
 
     # Limits
     max_reviews_per_llm_call: int = 15
+    verify_citations: bool = True  # LLM judge checks each cited review supports its sentence
 
     # Tools
     search_mode: str = "semantic"  # semantic | keyword | hybrid; semantic won P@5 (eval/results)

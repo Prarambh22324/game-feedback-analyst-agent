@@ -34,8 +34,9 @@ from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait
 
 from app.agent.citations import check_citations
 from app.agent.prompts import build_catalog, system_prompt
+from app.agent.verifier import verify
 from app.observability.runlog import RunRecord, ToolCallRecord, save_run
-from app.tools.base import ToolContext
+from app.tools.base import ReviewOut, ToolContext
 from app.tools.registry import TOOLS, ToolOutcome, run_tool
 
 FORCE_ANSWER = (
@@ -56,6 +57,9 @@ class AgentConfig:
     retry_wait: Any = None  # tenacity wait; default exponential backoff with jitter
     num_ctx: int = 16000
     reserve_output_tokens: int = 2000
+    verify: bool = False  # citation verifier; the app turns it on from settings
+    verify_batch: int = 8
+    verify_timeout_s: float = 60
 
 
 class LLMError(Exception):
@@ -115,7 +119,9 @@ class Agent:
         save: bool = True,
     ) -> None:
         self.ctx = ctx
-        self.config = config or AgentConfig(num_ctx=ctx.settings.llm_num_ctx)
+        self.config = config or AgentConfig(
+            num_ctx=ctx.settings.llm_num_ctx, verify=ctx.settings.verify_citations
+        )
         self.schemas = tool_schemas()
         self.llm_tools = llm.bind_tools(self.schemas)
         self.llm_plain = llm
@@ -239,6 +245,7 @@ class Agent:
         allowed: set[int] = set()
         outcomes: dict[str, ToolOutcome] = {}  # uncompacted tool results, by call id
         seen_calls: dict[str, ToolOutcome] = {}  # (tool, args) -> outcome, to stop repeats
+        seen_reviews: dict[int, ReviewOut] = {}  # exact text the model saw, for the verifier
         answer = ""
         try:
             msgs: list[BaseMessage] = [
@@ -293,6 +300,8 @@ class Agent:
                         seen_calls[key] = outcome
                         note = ""
                     allowed.update(outcome.review_ids)
+                    if outcome.result is not None:
+                        seen_reviews.update({r.review_id: r for r in outcome.result.reviews})
                     outcomes[call_id] = outcome
                     summary = outcome.result.summary() if outcome.result else None
                     run.tool_calls.append(
@@ -314,14 +323,29 @@ class Agent:
             if not answer:
                 answer = "I could not produce an answer from the available data."
             checked = check_citations(answer, allowed)
-            run.answer = checked.answer
-            run.citations = checked.to_json()
+            answer, citations = checked.answer, checked.to_json()
+            if cfg.verify and checked.kept:
+                yield {"type": "verify_start", "citations": len(checked.kept)}
+                answer, ver = await verify(
+                    answer,
+                    seen_reviews,
+                    self.llm_plain,
+                    batch=cfg.verify_batch,
+                    timeout_s=cfg.verify_timeout_s,
+                    question=question,
+                )
+                run.prompt_tokens += ver.prompt_tokens
+                run.completion_tokens += ver.completion_tokens
+                citations["kept"] = [i for i in checked.kept if f"[#{i}]" in answer]
+                citations["verification"] = ver.to_json()
+            run.answer = answer
+            run.citations = citations
             run.latency_ms = round((time.perf_counter() - t0) * 1000)
             yield {
                 "type": "final",
                 "run_id": str(run.id),
-                "answer": checked.answer,
-                "citations": checked.to_json(),
+                "answer": answer,
+                "citations": citations,
                 "usage": {
                     "steps": run.steps,
                     "prompt_tokens": run.prompt_tokens,

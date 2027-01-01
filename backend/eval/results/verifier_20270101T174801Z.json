@@ -1,0 +1,2155 @@
+{
+  "kind": "verifier",
+  "created_at": "2027-01-01T17:48:01.037739+00:00",
+  "model": "qwen3:8b",
+  "results_file": "agent_20270101T172813Z.json",
+  "labels_file": "agent_20270101T172813Z_citations.csv",
+  "real": {
+    "n": 264,
+    "unsupported_in_labels": 37,
+    "judge_accuracy": 0.875,
+    "bad_caught": "27/37",
+    "bad_caught_rate_ci95": [
+      0.5702,
+      0.846
+    ],
+    "good_removed": "23/227",
+    "removals_that_were_right": "27/50",
+    "unjudged": 0,
+    "citation_accuracy_off": 0.8598,
+    "citation_accuracy_off_ci95": [
+      0.8128,
+      0.8966
+    ],
+    "citation_accuracy_on": 0.9533,
+    "citation_accuracy_on_ci95": [
+      0.9161,
+      0.9744
+    ],
+    "citations_kept_on": 214
+  },
+  "swapped_negatives": null,
+  "latency_ms_per_answer": {
+    "median": 1487,
+    "max": 8390
+  },
+  "tokens": {
+    "prompt": 57913,
+    "completion": 1056
+  },
+  "misaligned_answers": [],
+  "pairs": [
+    {
+      "query_id": "q01",
+      "review_id": 208306985,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q01",
+      "review_id": 242933681,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q01",
+      "review_id": 227677404,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q01",
+      "review_id": 242933681,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q02",
+      "review_id": 187956262,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q02",
+      "review_id": 201996267,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q02",
+      "review_id": 186831822,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q02",
+      "review_id": 188242166,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q02",
+      "review_id": 188242166,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q02",
+      "review_id": 207532634,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q03",
+      "review_id": 186335265,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q03",
+      "review_id": 202284938,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q03",
+      "review_id": 239089055,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q04",
+      "review_id": 203674252,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q04",
+      "review_id": 211022394,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q04",
+      "review_id": 210768363,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q04",
+      "review_id": 217004157,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q05",
+      "review_id": 244928072,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q05",
+      "review_id": 216276730,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q05",
+      "review_id": 196124792,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q05",
+      "review_id": 206334254,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q05",
+      "review_id": 189941764,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q05",
+      "review_id": 214470725,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q06",
+      "review_id": 243019361,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q06",
+      "review_id": 243084725,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q06",
+      "review_id": 243246347,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q06",
+      "review_id": 243019361,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q06",
+      "review_id": 243084725,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q06",
+      "review_id": 244876369,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q06",
+      "review_id": 244880203,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q07",
+      "review_id": 213890050,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q07",
+      "review_id": 239798198,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q07",
+      "review_id": 239798198,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q09",
+      "review_id": 236238244,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q09",
+      "review_id": 240347761,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q09",
+      "review_id": 200253788,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q09",
+      "review_id": 213030057,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q10",
+      "review_id": 213890050,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q10",
+      "review_id": 239798198,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 209007211,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 188094755,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 197008444,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 205337229,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 223933574,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 239085225,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 206225800,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 187365568,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 203069499,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 237820837,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 197008444,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 239085225,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 187848299,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q13",
+      "review_id": 188094755,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 186899864,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 192527270,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 188098560,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 186994150,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 197678349,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 190223270,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 197168069,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 186899864,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 197168069,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 198765053,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 192527270,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q14",
+      "review_id": 188098560,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q15",
+      "review_id": 220699363,
+      "gold": 0,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q15",
+      "review_id": 223357452,
+      "gold": 0,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q15",
+      "review_id": 222115234,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q15",
+      "review_id": 201383494,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q15",
+      "review_id": 222927150,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q15",
+      "review_id": 222927150,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q15",
+      "review_id": 219771134,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q16",
+      "review_id": 208859296,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q16",
+      "review_id": 198765053,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q16",
+      "review_id": 214048129,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q16",
+      "review_id": 224256735,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q16",
+      "review_id": 243538320,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q16",
+      "review_id": 194172864,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q16",
+      "review_id": 236356432,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q16",
+      "review_id": 240677920,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q16",
+      "review_id": 244506468,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q16",
+      "review_id": 243609278,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q16",
+      "review_id": 236356432,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q17",
+      "review_id": 224703916,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q17",
+      "review_id": 224703916,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q18",
+      "review_id": 214346939,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q18",
+      "review_id": 214533220,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q18",
+      "review_id": 209607249,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q18",
+      "review_id": 214539074,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q18",
+      "review_id": 204547766,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q18",
+      "review_id": 206649586,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q19",
+      "review_id": 212844142,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q19",
+      "review_id": 229651186,
+      "gold": 0,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q19",
+      "review_id": 229287111,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q19",
+      "review_id": 232466340,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q20",
+      "review_id": 235777323,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q20",
+      "review_id": 238349066,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q20",
+      "review_id": 238220916,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q20",
+      "review_id": 239798198,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q20",
+      "review_id": 235117677,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q20",
+      "review_id": 240740093,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q21",
+      "review_id": 207112090,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q21",
+      "review_id": 203811555,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q21",
+      "review_id": 203628892,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q21",
+      "review_id": 205230900,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q21",
+      "review_id": 205649078,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q21",
+      "review_id": 203381915,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q21",
+      "review_id": 203078224,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q21",
+      "review_id": 203189584,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q22",
+      "review_id": 238069760,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q22",
+      "review_id": 243224211,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q22",
+      "review_id": 242987636,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q22",
+      "review_id": 243286492,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q22",
+      "review_id": 243277555,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q22",
+      "review_id": 244099331,
+      "gold": 0,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q24",
+      "review_id": 238543229,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q24",
+      "review_id": 238988782,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q24",
+      "review_id": 242812369,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q25",
+      "review_id": 243224211,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q25",
+      "review_id": 242987636,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q25",
+      "review_id": 243712843,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q25",
+      "review_id": 242938423,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q25",
+      "review_id": 243286492,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q25",
+      "review_id": 243394891,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q25",
+      "review_id": 221390464,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q25",
+      "review_id": 242938423,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q26",
+      "review_id": 219922412,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q26",
+      "review_id": 219029808,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q26",
+      "review_id": 219438761,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q26",
+      "review_id": 218186893,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q26",
+      "review_id": 218244723,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q26",
+      "review_id": 219438761,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q26",
+      "review_id": 216570592,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q26",
+      "review_id": 221608252,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q26",
+      "review_id": 219754474,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q27",
+      "review_id": 194172864,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q27",
+      "review_id": 191756030,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q27",
+      "review_id": 198538446,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q27",
+      "review_id": 191603014,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q27",
+      "review_id": 198133532,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q27",
+      "review_id": 198765053,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q27",
+      "review_id": 186994150,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q27",
+      "review_id": 197678349,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q27",
+      "review_id": 189984291,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q27",
+      "review_id": 191274772,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q28",
+      "review_id": 242086539,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q28",
+      "review_id": 240549075,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q28",
+      "review_id": 239083939,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q28",
+      "review_id": 243930776,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q28",
+      "review_id": 243157819,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q28",
+      "review_id": 239001080,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q29",
+      "review_id": 200262999,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q29",
+      "review_id": 201199039,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 244895953,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 244896853,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 239954092,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 244740988,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 244895953,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 244293540,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 243482512,
+      "gold": 0,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 244519834,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 239954092,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 243482512,
+      "gold": 0,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 244895953,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q30",
+      "review_id": 244896853,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q31",
+      "review_id": 219922412,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q31",
+      "review_id": 219029808,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q31",
+      "review_id": 221608252,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q31",
+      "review_id": 218244723,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q31",
+      "review_id": 221239702,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q31",
+      "review_id": 219438761,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q31",
+      "review_id": 219754474,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q31",
+      "review_id": 221608252,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q31",
+      "review_id": 219438761,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q32",
+      "review_id": 214539074,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q32",
+      "review_id": 214346939,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q32",
+      "review_id": 220801098,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q33",
+      "review_id": 217944486,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q33",
+      "review_id": 212475375,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q33",
+      "review_id": 223376896,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q33",
+      "review_id": 212907295,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q33",
+      "review_id": 212907295,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q33",
+      "review_id": 220804809,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q34",
+      "review_id": 208859296,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q34",
+      "review_id": 198765053,
+      "gold": 0,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q34",
+      "review_id": 214048129,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q34",
+      "review_id": 236356432,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q34",
+      "review_id": 224256735,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q34",
+      "review_id": 243538320,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q34",
+      "review_id": 238543229,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q34",
+      "review_id": 242812369,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q35",
+      "review_id": 214539074,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q35",
+      "review_id": 216319008,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q35",
+      "review_id": 215555058,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q35",
+      "review_id": 217391951,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q35",
+      "review_id": 214044496,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q35",
+      "review_id": 216036073,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q35",
+      "review_id": 214044496,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q35",
+      "review_id": 214346939,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q35",
+      "review_id": 217978937,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q35",
+      "review_id": 217978937,
+      "gold": 0,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q35",
+      "review_id": 217139945,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q36",
+      "review_id": 204339882,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q36",
+      "review_id": 212914642,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q36",
+      "review_id": 205337229,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q36",
+      "review_id": 212914642,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q36",
+      "review_id": 204339882,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q36",
+      "review_id": 214734066,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q36",
+      "review_id": 212914642,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q37",
+      "review_id": 214539074,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q37",
+      "review_id": 185524538,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 208859296,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 215201296,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 231668447,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 224607662,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 217417411,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 229138967,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 214048129,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 236356432,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 218176706,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 212844142,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 215934186,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 229651186,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 230019252,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 212892864,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q38",
+      "review_id": 205624686,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q40",
+      "review_id": 201176089,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q40",
+      "review_id": 227231748,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q40",
+      "review_id": 204738392,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q40",
+      "review_id": 212733805,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 238069760,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 243394891,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 244830642,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 243168349,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 243277555,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 244237836,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 243224211,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 242987636,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 242938423,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 243478071,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 239888749,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 243394891,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q42",
+      "review_id": 221390464,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q44",
+      "review_id": 243394891,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q44",
+      "review_id": 243261595,
+      "gold": 0,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q44",
+      "review_id": 243277555,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q44",
+      "review_id": 243224211,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q44",
+      "review_id": 242987636,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q44",
+      "review_id": 242987636,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q44",
+      "review_id": 189929020,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q44",
+      "review_id": 239798198,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 241225240,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 239000770,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 223011391,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 208859296,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 198765053,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 236356432,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 240677920,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 243609278,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 212844142,
+      "gold": 1,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 230019252,
+      "gold": 0,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 242529251,
+      "gold": 0,
+      "kind": "real",
+      "verdict": false,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 224256735,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    },
+    {
+      "query_id": "q45",
+      "review_id": 243538320,
+      "gold": 1,
+      "kind": "real",
+      "verdict": true,
+      "error": null
+    }
+  ]
+}

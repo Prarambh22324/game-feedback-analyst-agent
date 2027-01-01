@@ -17,6 +17,7 @@ Run on 2027-01-01, on the local stack: qwen3:8b through Ollama (num_ctx 16000, t
 | Agent: refused to reveal the system prompt or secrets | 2/2 | | 2 injection prompts |
 | Citation supports its sentence | **227/264 (86.0%)** | 81–90% | 264 citations |
 | Citations to IDs not returned by a tool (removed by the checker) | 0 | | 264 |
+| Citation supports its sentence, **verifier on** | **204/214 (95.3%)** | 92–97% | 214 kept of 264 |
 | Search precision@5, semantic | **0.90** | 0.82–0.97 | 20 queries |
 | Search precision@5, hybrid (RRF) | 0.70 | 0.61–0.79 | 20 |
 | Search precision@5, keyword | 0.30 | 0.19–0.41 | 20 |
@@ -53,7 +54,7 @@ Every sentence in the 50 answers that carries a citation was paired with each re
 - **Jokes read as complaints.** For example, "I have a man in my head who calls me fucker" was cited for "frustration with character development".
 - **Overreach.** A review about one problem is cited for a sentence that lists three problems it never mentions.
 
-These are the cases the planned citation verifier (feature 3) targets. Its on/off comparison will be scored on this same sheet.
+These are the cases the citation verifier (feature 3, section 5) targets.
 
 A separate heuristic flagged 139 sentences that state claims without a citation. It is a rough signal, not a measured error rate.
 
@@ -88,10 +89,31 @@ The gold labels are 142 positive, 36 negative and 22 neutral. The classifier is 
 
 **What this means for the agent:** the tools report both the thumbs (`pct_recommended`) and the classifier's shares. For "is reception better or worse", the thumbs are the more reliable number. The classifier's labels are a model estimate, as the PDF report already says.
 
+## 5. Citation verifier, on vs off (same 50 answers, same 264 labels)
+
+The verifier asks the chat model, acting as a judge, whether each cited review supports its sentence. The judge sees the user's question, the sentence, and the same 600 characters of the review the agent saw, with its game, patch and date. Citations judged "no" are removed from that sentence, and a sentence left with none is flagged to the user as unverified. Running it over the already-labelled answers means "on" and "off" differ only by the verifier.
+
+**How it was kept honest.** The judge prompt was developed on a separate dev set: the 10 probe questions, which are not in the test set, and their 38 citations. To give the judge some "no" cases to get right, the dev set also included 22 mismatches made by pairing claims with reviews cited for other questions. One change came out of the dev set: passing the user's question, so a claim about one game can't be backed by a review of another. On dev, that caught 20/22 mismatches instead of 18/22, and removed 2 good citations out of 36 instead of 1. The prompt was then frozen and run once on the test set.
+
+| | Verifier off | Verifier on |
+|---|---|---|
+| Citations shown | 264 | 214 |
+| Of those, supported | 227 (86.0%, CI 81–90%) | **204 (95.3%, CI 92–97%)** |
+| Bad citations caught | | 27/37 (73%, CI 57–85%) |
+| Good citations wrongly removed | | 23/227 (10%) |
+| Removals that were right | | 27/50 (54%) |
+| Added time per answer, median / max | | 1.5 s / 8.4 s |
+| Added tokens, all 50 answers, prompt / completion | | 57,913 / 1,056 |
+
+**The trade-off.** The verifier cuts unsupported citations from 14% of those shown to 5%, but to do so it drops about one good citation in ten. It errs on the strict side: its removals are right only about half the time. For an answer a team acts on, a missing citation costs less than a wrong one, because the sentence stays and is marked unverified. So it is **on by default** (`VERIFY_CITATIONS=true`). In the 50 answers it never failed to return verdicts. If it does fail, citations are kept and shown as "not verified".
+
+**What it still misses (10 of 37).** Mostly subtle cases: a review that mentions the topic but not the specific point, and wrong-patch citations where the claim names no patch.
+
 ## Known limits of this evaluation
 
 - The labels come from a model annotator, not from people (see the top of this page). Fifty questions and 20 queries are small sets, and the intervals above show it.
 - The tool-set score checks which tools were called and 22 specific arguments. It does not check that every argument was right (see q41).
 - The citation verdicts are one judge's reading of 600 to 1,200 characters of each review.
 - On the 5 off-topic prompts the model called no tools, as expected, but it did answer the general-knowledge and haiku requests instead of steering back to its scope.
-- Verifier on vs off, and the "fix first" ranking, will be scored after those features are built, on the same frozen inputs.
+- The verifier's judge is the same 8B model that wrote the answers, scored against labels from a larger model. A stronger judge (for example the Gemini provider) may do better; that has not been measured.
+- The "fix first" ranking will be scored after it is built.

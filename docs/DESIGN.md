@@ -131,14 +131,14 @@ Notes:
 | POST | `/api/admin/sync` | Manual sync trigger (token required) |
 | GET | `/health` | DB and LLM reachability |
 
-SSE events: `run_started`, `tool_call_start {tool,args}`, `tool_call_end {tool,summary,latency_ms,error?}`, `token {text}`, `citation_check {id,status}`, `final {answer,citations,usage}`, `error`, `done`.
+SSE events: `run_started`, `tool_call_start {tool,args}`, `tool_call_end {tool,summary,latency_ms,error?}`, `token {text}`, `verify_start {citations}`, `final {answer,citations,usage}`, `error`, `done`.
 
 `EventSource` only supports GET, so the frontend reads the POST stream with `fetch` and a `ReadableStream`.
 
 ## 4. Key decisions
 
 - **Agent loop:** a small custom loop on `ChatOllama(...).bind_tools()` instead of `AgentExecutor`, for direct control over the step cap (6), timeouts (60s per tool, 120s per LLM call), retries (tenacity with backoff, transient errors only) and SSE events. A failed tool returns its error to the model as a `ToolMessage` so it can recover.
-- **Citations:** answers cite inline as `[#123456]`. Any ID that no tool returned in this run is removed automatically. The verifier (feature 3) then checks that each remaining citation supports its sentence, using a small CPU NLI cross-encoder: cheaper, more consistent, and not the same model grading itself.
+- **Citations:** answers cite inline as `[#123456]`. Any ID that no tool returned in this run is removed automatically. The verifier (feature 3) then checks that each remaining citation supports its sentence. The plan was a small CPU NLI cross-encoder; it was built as an LLM judge instead (see section 6a for why).
 - **Prompt injection:** review text reaches the LLM only inside `<review id=…>` blocks, with tag-like strings escaped. The system prompt says that content is data. Tool arguments come only from the model's own calls, and every tool is read-only. The tests include an injection case.
 - **15-review cap** is enforced inside each tool, not in the prompt. Each review is cut to about 600 characters.
 - **Search:** pgvector cosine search, Postgres full-text search, and a hybrid that merges them with Reciprocal Rank Fusion. The best one is chosen by precision@5 on 20 labelled queries: semantic won (0.90, against 0.70 for hybrid and 0.30 for keyword), so it is the default. See [RESULTS.md](RESULTS.md).
@@ -187,6 +187,16 @@ Changes made to the tools during this stage:
 - `compare_patches` now *rejects* a `patch_before` that is newer than `patch_after`. It used to swap them silently, and qwen3 then read the comparison backwards.
 - "previous" now means the patch just before `patch_after`.
 
+## 6a. Citation verifier as built (feature 3)
+
+- **Where it runs:** after the structural check, before the final event. The UI gets `verify_start`, shows "Checking each citation against its review…", then receives the checked answer. `final.citations.verification` holds `checked`, `supported`, `removed` (review ID and sentence), `unsupported_claims`, `unverified`, `error` and `latency_ms`. It is stored with the run in `agent_runs.citations`.
+- **Claims:** the sentence around each citation. A citation standing alone (after the full stop, or on its own line under a heading) is judged against the sentence or line before it.
+- **Judge:** the same chat model, temperature 0, batches of 8 pairs, one `N: yes|no` line per pair, 60 s timeout per batch. It sees the user's question, the sentence, and the review text the agent saw (600 characters, HTML-escaped, marked untrusted) with its game, patch and date.
+- **Policy:** a "no" removes that citation from that sentence only, because the same review can support another sentence. A sentence left with no citation is kept and listed as unverified, not deleted. If the judge fails, everything is kept and marked "not verified": the verifier can never cost the user the answer.
+- **Why an LLM judge instead of the planned NLI model:** the claims are summaries ("players report X and Y"), and the reviews are long, informal and often sarcastic, which is far from the sentence pairs NLI models are trained on. The judge also has to check patch and game, and quoted words. The chat model is already loaded, so it adds no new model or memory, and it measured 1.5 s per answer. The cost is that the model checks its own output. The NLI option was not measured, so this is a judgement, not a comparison.
+- **Measured** (docs/RESULTS.md, section 5): citation accuracy from 86.0% to 95.3% on the frozen test sheet. It catches 27 of 37 bad citations, and removes 23 of 227 good ones.
+- **Switch:** `VERIFY_CITATIONS=true|false`.
+
 ## 7. API as built
 
 Run it with `uv run uvicorn app.main:app --port 8000`. The embedder and chat model load once at startup. These endpoints are live:
@@ -220,7 +230,7 @@ The frontend is Vite with React 19 in plain JavaScript (`frontend/`). In develop
 - **Streaming chat:** `fetch` reads the POST stream, because `EventSource` only supports GET. The SSE parser is incremental: tests feed it one stream split at every chunk size, and it skips keep-alive comments and malformed events. A pure reducer (`lib/chatState.js`) folds the events into a message. Text streamed before a tool call is dropped, because it is the model thinking aloud. Unknown event types are ignored, so the backend can add new ones.
 - **Stop button:** uses `AbortController`. The backend sees the disconnect, cancels generation and logs the run as cancelled.
 - **Safe rendering:** answers are parsed into a small structure (paragraphs, lists, headings, bold, italic, `[#id]`) and rendered as React elements. `dangerouslySetInnerHTML` is never used, because an answer can quote review text. A test renders `<img onerror>` and `<script>` and checks they stay inert text. Review text in the drawer is plain text.
-- **Citations:** numbered chips in order of first use, a sources list under each answer, and a drawer with the full review. A collapsible note lists removed citations and uncited sentences.
+- **Citations:** numbered chips in order of first use, a sources list under each answer, and a drawer with the full review. A collapsible note gives the verifier's result ("4 of 5 citations verified"), the removed citations with their sentences, sentences left unsupported, invalid IDs, and uncited sentences.
 - **Tool trace:** each call shows its status, arguments, latency and review count, and expands to the result summary.
 - **Chart (dataviz method):**
   - "% recommended" and "average sentiment" are two single-series charts on a shared x-axis, not one chart with two y-axes.

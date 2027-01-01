@@ -44,4 +44,17 @@ describe("chat event reducer", () => {
     const m = newAssistantMessage("q");
     expect(applyEvent(m, { type: "citation_check", id: 1 })).toBe(m);
   });
+
+  it("shows the verifier running, then clears it with the final answer", () => {
+    let m = applyEvent(newAssistantMessage("q"), { type: "verify_start", citations: 3 });
+    expect(m.verifying).toBe(true);
+    m = applyEvent(m, {
+      type: "final",
+      answer: "A [#1].",
+      citations: { kept: [1], removed: [], verification: { checked: 2, supported: 1 } },
+      usage: {},
+    });
+    expect(m.verifying).toBe(false);
+    expect(m.citations.verification.supported).toBe(1);
+  });
 });
