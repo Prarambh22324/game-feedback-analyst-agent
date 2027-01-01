@@ -23,7 +23,7 @@ from app.ingestion.pipeline import (
     upsert_games,
 )
 
-TEST_URL = os.getenv("TEST_DATABASE_URL", "postgresql+asyncpg://gfa:gfa@localhost:5432/gfa_test")
+TEST_URL = os.getenv("TEST_DATABASE_URL", "postgresql+asyncpg://gfa:gfa@localhost:5433/gfa_test")
 pytestmark = pytest.mark.db
 
 migration = importlib.import_module("app.db.migrations.versions.0001_initial")
@@ -202,3 +202,21 @@ async def test_process_pending_only_touches_unprocessed_and_resumes(maker):
         row = (await s.execute(select(Review).limit(1))).scalar_one()
         assert row.sentiment_label == "negative" and len(row.embedding) == 384
         assert row.processed_at <= datetime.now(UTC)
+
+
+async def test_lowering_sample_rate_prunes_to_exact_fresh_sample(maker):
+    from app.ingestion.clean import in_sample
+    from app.ingestion.pipeline import prune_to_sample
+
+    recs = [
+        rec(i, f"review {i} mentions lag and crashes", "2025-02-01T00:00:00+00:00")
+        for i in range(200)
+    ]
+    async with maker() as s:
+        gid = (await upsert_games(s, [GAME]))["g1"]
+        await load_reviews(s, gid, recs)
+        dropped = await prune_to_sample(s, gid, 0.5)
+        await s.commit()
+        left = set((await s.execute(text("SELECT review_id FROM reviews"))).scalars())
+    assert left == {i for i in range(200) if in_sample(i, 0.5)}
+    assert dropped == 200 - len(left)

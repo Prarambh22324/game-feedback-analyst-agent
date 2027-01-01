@@ -1,0 +1,62 @@
+{
+  "generated_at": "2027-01-01T08:24:46.377908+00:00",
+  "games": {
+    "fallout76": {
+      "raw": 17593,
+      "dropped": {
+        "near_empty": 4064,
+        "not_english": 144,
+        "low_alpha": 33,
+        "sampled_out": 4920,
+        "duplicate": 37
+      },
+      "kept": 8395,
+      "sample_rate": 0.63,
+      "load": {
+        "new": 0,
+        "edited": 0,
+        "unchanged": 8395,
+        "duplicate_of_existing": 0,
+        "pruned_out_of_sample": 0
+      }
+    },
+    "nomanssky": {
+      "raw": 47764,
+      "dropped": {
+        "near_empty": 12277,
+        "not_english": 621,
+        "low_alpha": 64,
+        "sampled_out": 26124,
+        "duplicate": 423
+      },
+      "kept_after_cleaning": 8255,
+      "sample_rate": 0.24,
+      "load": {
+        "new": 8255,
+        "edited": 0,
+        "unchanged": 0,
+        "duplicate_of_existing": 0,
+        "pruned_out_of_sample": 0
+      }
+    },
+    "cyberpunk2077": {
+      "raw": 109317,
+      "dropped": {
+        "near_empty": 38416,
+        "low_alpha": 251,
+        "not_english": 2681,
+        "sampled_out": 57118,
+        "duplicate": 2440
+      },
+      "kept": 8411,
+      "sample_rate": 0.127,
+      "load": {
+        "new": 8411,
+        "edited": 0,
+        "unchanged": 0,
+        "duplicate_of_existing": 0,
+        "pruned_out_of_sample": 0
+      }
+    }
+  }
+}

@@ -25,6 +25,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db.models import Game, Patch, Review
+from app.ingestion.clean import in_sample
 from app.ingestion.patches import ASSIGN_PATCHES_SQL, GameSpec, PatchSpec
 from app.ingestion.steam_client import SteamReviewClient
 
@@ -212,6 +213,23 @@ async def load_reviews(
     if vote_updates:
         await session.execute(update(Review), vote_updates)  # bulk UPDATE by primary key
     return stats
+
+
+async def prune_to_sample(session: AsyncSession, game_id: int, sample_rate: float) -> int:
+    """Delete this game's reviews that fall outside the current sample.
+
+    Sampling is a pure function of review_id, so lowering sample_rate and re-running load
+    gives exactly the rows a fresh load at that rate would.
+    """
+    if sample_rate >= 1.0:
+        return 0
+    ids = (
+        await session.execute(select(Review.review_id).where(Review.game_id == game_id))
+    ).scalars()
+    drop = [rid for rid in ids if not in_sample(rid, sample_rate)]
+    for i in range(0, len(drop), 5000):
+        await session.execute(delete(Review).where(Review.review_id.in_(drop[i : i + 5000])))
+    return len(drop)
 
 
 # ---------- sentiment + embeddings ----------

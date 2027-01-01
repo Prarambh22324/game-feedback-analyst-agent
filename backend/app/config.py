@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     )
 
     # Database
-    database_url: str = "postgresql+asyncpg://gfa:gfa@localhost:5432/gfa"
+    database_url: str = "postgresql+asyncpg://gfa:gfa@localhost:5433/gfa"
 
     # LLM (used from the agent stage on)
     llm_provider: str = "ollama"  # ollama | gemini

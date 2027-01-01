@@ -40,18 +40,20 @@ class SentimentClassifier:
     def predict(self, texts: list[str]) -> list[SentimentResult]:
         torch, tok, model, id2label = self._bundle
         idx = {lbl: i for i, lbl in id2label.items()}
-        out: list[SentimentResult] = []
-        for start in range(0, len(texts), self.batch_size):
-            batch = texts[start : start + self.batch_size]
+        # Batch similar lengths together so short reviews are not padded to the longest one
+        # (~3x faster on CPU), then put the results back in input order.
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        out: list[SentimentResult | None] = [None] * len(texts)
+        for start in range(0, len(order), self.batch_size):
+            ids = order[start : start + self.batch_size]
+            batch = [texts[i] for i in ids]
             enc = tok(batch, padding=True, truncation=True, max_length=512, return_tensors="pt")
             enc = {k: v.to(self.device) for k, v in enc.items()}
             with torch.inference_mode():
                 probs = torch.softmax(model(**enc).logits, dim=-1).cpu().numpy()
-            for p in probs:
-                out.append(
-                    SentimentResult(
-                        label=id2label[int(p.argmax())],
-                        score=float(p[idx["positive"]] - p[idx["negative"]]),
-                    )
+            for i, p in zip(ids, probs, strict=True):
+                out[i] = SentimentResult(
+                    label=id2label[int(p.argmax())],
+                    score=float(p[idx["positive"]] - p[idx["negative"]]),
                 )
-        return out
+        return out  # type: ignore[return-value]

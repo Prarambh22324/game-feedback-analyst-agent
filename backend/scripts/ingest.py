@@ -16,6 +16,7 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 import time
 from datetime import UTC, datetime
 
@@ -30,6 +31,7 @@ from app.ingestion.pipeline import (
     fetch_game,
     load_reviews,
     process_pending,
+    prune_to_sample,
     raw_path,
     read_raw,
     stats_to_dict,
@@ -39,6 +41,10 @@ from app.ingestion.pipeline import (
 from app.ingestion.steam_client import SteamReviewClient
 
 log = logging.getLogger("ingest")
+
+# Model-loading chatter (Windows symlink notice, per-layer load reports) hides real progress.
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
 
 
 def _games(slug: str | None):
@@ -88,13 +94,14 @@ async def cmd_load(args) -> None:
         res = clean_records(records, is_english, sample_rate=g.sample_rate)
         async with session_scope() as session:
             stats = await load_reviews(session, game_ids[g.slug], res.kept)
+            pruned = await prune_to_sample(session, game_ids[g.slug], g.sample_rate)
             await assign_patches(session, game_ids[g.slug])
         report["games"][g.slug] = {
             "raw": res.total_in,
             "dropped": dict(res.dropped),
-            "kept_after_cleaning": len(res.kept),
+            "kept": len(res.kept),
             "sample_rate": g.sample_rate,
-            "load": stats_to_dict(stats),
+            "load": {**stats_to_dict(stats), "pruned_out_of_sample": pruned},
         }
         log.info("%s: %s", g.slug, json.dumps(report["games"][g.slug]))
 
@@ -169,7 +176,8 @@ def main() -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
-    logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request is noise
+    for noisy in ("httpx", "httpx2", "huggingface_hub"):  # one line per request is noise
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     ap = argparse.ArgumentParser(prog="ingest")
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fetch")
@@ -179,7 +187,7 @@ def main() -> None:
     ld.add_argument("--game")
     sub.add_parser("patches")
     p = sub.add_parser("process")
-    p.add_argument("--batch", type=int, default=256)
+    p.add_argument("--batch", type=int, default=1024)
     sub.add_parser("stats")
     args = ap.parse_args()
 
