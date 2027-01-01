@@ -44,6 +44,7 @@ FORCE_ANSWER = (
     "what could not be checked."
 )
 log = logging.getLogger(__name__)
+_background: set[asyncio.Task] = set()  # strong refs so shielded saves are not collected
 CHARS_PER_TOKEN = 3.5  # rough, conservative for English; only used for the context budget
 
 
@@ -335,8 +336,17 @@ class Agent:
             log.exception("agent run %s failed", run.id)
             run.error = f"internal error: {exc.__class__.__name__}"
             yield {"type": "error", "message": "Internal error while answering."}
+        except (asyncio.CancelledError, GeneratorExit):
+            run.error = "cancelled (client disconnected)"
+            raise
         finally:
             run.latency_ms = run.latency_ms or round((time.perf_counter() - t0) * 1000)
             if self.save:
-                await save_run(self.ctx.sessionmaker, run)
+                # Own task + shield: when the client disconnects, cleanup can deliver a second
+                # cancellation; without the shield it interrupted this write (found in a live
+                # disconnect test) and the run was never recorded.
+                save = asyncio.ensure_future(save_run(self.ctx.sessionmaker, run))
+                _background.add(save)
+                save.add_done_callback(_background.discard)
+                await asyncio.shield(save)
         yield {"type": "done", "run_id": str(run.id)}

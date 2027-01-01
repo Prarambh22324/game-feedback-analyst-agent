@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     search_mode: str = "hybrid"  # semantic | keyword | hybrid; set from the search comparison
     reports_dir: Path = REPO_ROOT / "reports_out"
 
+    # API
+    cors_origins: list[str] = ["http://localhost:5173"]
+    max_concurrent_chats: int = 1  # one local GPU: queue chats instead of thrashing VRAM
+    chat_queue_timeout_s: float = 30.0
+
     # Data paths
     data_dir: Path = REPO_ROOT / "data"
 

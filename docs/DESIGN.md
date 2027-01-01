@@ -186,3 +186,29 @@ Decisions made while building:
 Changes made to the tools during this stage:
 - `compare_patches` now *rejects* a `patch_before` that is newer than `patch_after`. It used to swap them silently, and qwen3 then read the comparison backwards.
 - "previous" now means the patch just before `patch_after`.
+
+## 7. API as built
+
+Run it with `uv run uvicorn app.main:app --port 8000`. The embedder and chat model load once at startup. These endpoints are live:
+- `POST /api/chat`
+- `GET /api/games`
+- `GET /api/reviews/{id}`
+- `GET /api/stats/sentiment-by-patch`
+- `GET /api/runs/{id}`
+- `POST /api/reports`
+- `GET /api/reports/{id}/download`
+- `GET /health`
+
+The insights, demo and admin endpoints arrive with features 1, 2, 5 and 4.
+
+- **SSE:** the agent runs in its own task and feeds a queue. The response sends an SSE comment every 15 s while waiting, so proxies keep the connection open. The response is sent with `Cache-Control: no-cache` and `X-Accel-Buffering: no`.
+- **One chat at a time** (`MAX_CONCURRENT_CHATS=1`), because one local GPU serves the model. A second chat waits up to 30 s, then gets `429` with `Retry-After`. The slot is freed when the stream ends, including on disconnect.
+- **Client disconnect** cancels the agent, which stops generation, and the run is still recorded with `error = "cancelled (client disconnected)"`. A live test found that Starlette cancels repeatedly, and the second cancellation interrupted the database write. The write now runs in a shielded task, and a regression test repeats the cancellation pattern.
+- **Same numbers everywhere:** chart data (`sentiment-by-patch`) and `POST /api/reports` call the same tool functions as the agent.
+- **Input limits:**
+  - The question must be 3–1000 characters.
+  - The optional `game` hint must match a slug pattern. Free text there would be a second, unchecked prompt channel.
+  - Report downloads look up the path by ID in the database, and any stored path outside the reports directory is refused.
+  - CORS allows only the configured origins, with GET and POST.
+- **Privacy:** review responses have no author field, because SteamIDs are never stored. The Steam link points to the game's review page.
+- **Dependencies:** routes get their services through a `Services` object. `create_app(services)` lets tests inject a scripted LLM and the seeded test database, so the real routes run with no model present.
