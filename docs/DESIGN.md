@@ -147,3 +147,23 @@ SSE events: `run_started`, `tool_call_start {tool,args}`, `tool_call_end {tool,s
 - **Deduplication:** exact duplicates via a hash of the normalized text. Near-empty means fewer than 4 words or 20 characters.
 - **VRAM:** qwen3:8b at Q4 (about 5.2 GB) plus a 16k-token KV cache (about 2.3 GB) is roughly 7.5 of 8 GB. Ollama's flash attention and `q8_0` KV cache save about 1.1 GB. Embeddings, sentiment and NLI run on CPU.
 - **Provider switch:** `LLM_PROVIDER=ollama|gemini` in `.env`, read by one factory. Keys stay in the backend.
+
+## 5. Tools as built
+
+All five tools live in `backend/app/tools/`. Each has a Pydantic input schema (what the model sees) and returns a `ToolResult`. Review text is the only evidence a tool can cite. `registry.run_tool` validates arguments, applies a 60 s timeout and the 15-review cap, and turns every failure into an error message for the model.
+
+| Tool | What it does | Computed by |
+|---|---|---|
+| `search_reviews` | semantic, keyword or hybrid search (RRF, k=60) with game, patch, date, sentiment and recommended filters | pgvector (iterative HNSW scan), Postgres full-text search |
+| `analyze_sentiment` | counts, % recommended, average sentiment and label shares by patch, month, game or overall, plus the most-helpful negative and positive examples | SQL |
+| `cluster_complaints` | complaint topics in a slice, ranked by volume, with share and % recommended | SQL over a per-game k-means fit |
+| `compare_patches` | before vs after: metric deltas with two-proportion z-tests, and topic shifts as a share of all reviews with Benjamini–Hochberg adjustment | SQL and arithmetic |
+| `generate_report` | PDF built from the outputs of `compare_patches` and `analyze_sentiment`, plus an optional agent summary | reportlab |
+
+Decisions made while building:
+- **Complaint = negative sentiment OR thumbs-down.** 853 of Cyberpunk's 1,390 negative-sentiment reviews still recommend the game ("great, but buggy"). Each topic reports `pct_recommended`, so topics that are mostly emotional praise (80–97% recommended, e.g. a sad ending) can be told apart from real problems.
+- **k = round(n/100), clamped to 8..20, not chosen by silhouette.** Cosine silhouette was 0.00–0.03 for every k from 6 to 20, so the embeddings have no well-separated groups and silhouette cannot choose k. The size rule gives topics specific enough to act on (for example Fallout 76's storage limit, server disconnects, subscription pricing). The silhouette is still stored in `cluster_runs.params`.
+- **c-TF-IDF counts each term once per review.** One review repeating a word 300 times was otherwise naming its cluster.
+- **Topic shifts are rates, not counts.** Review volume varies up to about 6× between patches.
+- **Multiple comparisons are corrected.** Testing 15–20 topics at p<0.05 would flag about one topic per comparison by chance.
+- **Safety.** Every tool except the report runs in a `READ ONLY` transaction with a 15 s statement timeout. The report writes only its PDF and one `reports` row. Review text is HTML-escaped inside `<review>` blocks for the LLM and XML-escaped for the PDF. Internal exceptions reach the model only as their class name.

@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     # Limits
     max_reviews_per_llm_call: int = 15
 
+    # Tools
+    search_mode: str = "hybrid"  # semantic | keyword | hybrid; set from the search comparison
+    reports_dir: Path = REPO_ROOT / "reports_out"
+
     # Data paths
     data_dir: Path = REPO_ROOT / "data"
 

@@ -4,13 +4,10 @@ The schema is rebuilt from scratch with the migration's own DDL, so these tests 
 actual SQL (upsert, edit detection, patch assignment), not a mock of it.
 """
 
-import importlib
-import os
 from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import select, text
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.db.models import Review
 from app.ingestion.clean import text_hash
@@ -23,27 +20,7 @@ from app.ingestion.pipeline import (
     upsert_games,
 )
 
-TEST_URL = os.getenv("TEST_DATABASE_URL", "postgresql+asyncpg://gfa:gfa@localhost:5433/gfa_test")
 pytestmark = pytest.mark.db
-
-migration = importlib.import_module("app.db.migrations.versions.0001_initial")
-
-
-@pytest.fixture
-async def maker():
-    engine = create_async_engine(TEST_URL)
-    try:
-        async with engine.begin() as conn:
-            await conn.execute(text("DROP SCHEMA public CASCADE"))
-            await conn.execute(text("CREATE SCHEMA public"))
-            for stmt in (s.strip() for s in migration.UPGRADE.split(";")):
-                if stmt:
-                    await conn.execute(text(stmt))
-    except (OSError, Exception) as exc:  # no server, no database, no pgvector
-        await engine.dispose()
-        pytest.skip(f"test database unavailable: {exc.__class__.__name__}")
-    yield async_sessionmaker(engine, expire_on_commit=False)
-    await engine.dispose()
 
 
 GAME = GameSpec(slug="g1", name="Game One", steam_appid=1, fetch_since="2025-01-01")

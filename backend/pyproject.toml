@@ -20,10 +20,13 @@ dependencies = [
     "torch>=2.5",
     "transformers>=4.46",
     "sentence-transformers>=3.3",
+    "scikit-learn>=1.5",
+    "reportlab>=4.2",
 ]
 
 [dependency-groups]
 dev = [
+    "pypdf>=5.0",
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
     "ruff>=0.8",
