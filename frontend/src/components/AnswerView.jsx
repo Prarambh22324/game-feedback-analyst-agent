@@ -1,0 +1,105 @@
+import { citedIds, parseAnswer } from "../lib/answer.js";
+
+// Citations show as small numbered chips ([1], [2] ...) in order of first use; the full
+// review IDs are listed under the answer. Clicking either opens the review.
+function Inline({ parts, numbers, onCite }) {
+  return parts.map((p, i) => {
+    if (p.type === "bold") return <strong key={i}>{p.text}</strong>;
+    if (p.type === "italic") return <em key={i}>{p.text}</em>;
+    if (p.type === "cite") {
+      return (
+        <button
+          key={i}
+          type="button"
+          className="cite-chip"
+          title={`Open review #${p.id}`}
+          aria-label={`Source ${numbers.get(p.id)}: review ${p.id}`}
+          onClick={() => onCite(p.id)}
+        >
+          {numbers.get(p.id)}
+        </button>
+      );
+    }
+    return <span key={i}>{p.text}</span>;
+  });
+}
+
+export default function AnswerView({ text, citations, onCite }) {
+  const ids = citedIds(text);
+  const numbers = new Map(ids.map((id, i) => [id, i + 1]));
+  const blocks = parseAnswer(text);
+  const removed = citations?.removed ?? [];
+  const uncited = citations?.uncited_sentences ?? [];
+
+  return (
+    <div className="answer">
+      {blocks.map((b, i) => {
+        if (b.type === "heading")
+          return (
+            <h4 key={i}>
+              <Inline parts={b.parts} numbers={numbers} onCite={onCite} />
+            </h4>
+          );
+        if (b.type === "list") {
+          const Tag = b.ordered ? "ol" : "ul";
+          return (
+            <Tag key={i}>
+              {b.items.map((parts, j) => (
+                <li key={j}>
+                  <Inline parts={parts} numbers={numbers} onCite={onCite} />
+                </li>
+              ))}
+            </Tag>
+          );
+        }
+        return (
+          <p key={i}>
+            <Inline parts={b.parts} numbers={numbers} onCite={onCite} />
+          </p>
+        );
+      })}
+
+      {ids.length > 0 && (
+        <div className="sources">
+          <span className="label">Sources</span>
+          {ids.map((id) => (
+            <button key={id} type="button" className="source-link" onClick={() => onCite(id)}>
+              <span className="cite-chip static">{numbers.get(id)}</span> #{id}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {(removed.length > 0 || uncited.length > 0) && (
+        <details className="evidence-note">
+          <summary>
+            {[
+              removed.length > 0 &&
+                `${removed.length} invalid citation${removed.length > 1 ? "s" : ""} removed`,
+              uncited.length > 0 &&
+                `${uncited.length} sentence${uncited.length > 1 ? "s" : ""} without a citation`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </summary>
+          {removed.length > 0 && (
+            <p>
+              The model cited review IDs that no tool returned in this run, so they were removed:{" "}
+              {removed.map((id) => `#${id}`).join(", ")}.
+            </p>
+          )}
+          {uncited.length > 0 && (
+            <>
+              <p>These sentences talk about players but cite no review or statistic:</p>
+              <ul>
+                {uncited.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </details>
+      )}
+    </div>
+  );
+}

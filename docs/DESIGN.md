@@ -212,3 +212,23 @@ The insights, demo and admin endpoints arrive with features 1, 2, 5 and 4.
   - CORS allows only the configured origins, with GET and POST.
 - **Privacy:** review responses have no author field, because SteamIDs are never stored. The Steam link points to the game's review page.
 - **Dependencies:** routes get their services through a `Services` object. `create_app(services)` lets tests inject a scripted LLM and the seeded test database, so the real routes run with no model present.
+
+## 8. Frontend as built
+
+The frontend is Vite with React 19 in plain JavaScript (`frontend/`). In development, Vite proxies `/api` and `/health` to the backend, so the browser sees one origin and the frontend holds no backend secrets. Run it with `npm run dev` (port 5173); test it with `npm test` (Vitest).
+
+- **Streaming chat:** `fetch` reads the POST stream, because `EventSource` only supports GET. The SSE parser is incremental: tests feed it one stream split at every chunk size, and it skips keep-alive comments and malformed events. A pure reducer (`lib/chatState.js`) folds the events into a message. Text streamed before a tool call is dropped, because it is the model thinking aloud. Unknown event types are ignored, so the backend can add new ones.
+- **Stop button:** uses `AbortController`. The backend sees the disconnect, cancels generation and logs the run as cancelled.
+- **Safe rendering:** answers are parsed into a small structure (paragraphs, lists, headings, bold, italic, `[#id]`) and rendered as React elements. `dangerouslySetInnerHTML` is never used, because an answer can quote review text. A test renders `<img onerror>` and `<script>` and checks they stay inert text. Review text in the drawer is plain text.
+- **Citations:** numbered chips in order of first use, a sources list under each answer, and a drawer with the full review. A collapsible note lists removed citations and uncited sentences.
+- **Tool trace:** each call shows its status, arguments, latency and review count, and expands to the result summary.
+- **Chart (dataviz method):**
+  - "% recommended" and "average sentiment" are two single-series charts on a shared x-axis, not one chart with two y-axes.
+  - Reference palette slot 1, with no legend for a single series.
+  - Bars have 4 px rounded data ends anchored at the baseline, over a recessive grid.
+  - Only the latest patch is labelled directly.
+  - Hover and keyboard tooltips use a hit area wider than each bar.
+  - Low-sample patches are hatched and labelled in the tooltip and the table, so color is never the only signal.
+  - There is a table view.
+- **Dark mode** uses its own color steps. The contrast ratios were computed, not eyeballed. All text pairs are at least 5.7:1, and bars against the surface are 4.1:1 (light) and 5.1:1 (dark). White text on the dark-mode accent failed, so dark mode uses dark text there.
+- **Switching games** starts a fresh conversation, so context never carries over between games.
