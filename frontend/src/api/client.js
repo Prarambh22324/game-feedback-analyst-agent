@@ -15,6 +15,9 @@ export const api = {
     getJSON(
       `/api/insights/fix-first?game=${encodeURIComponent(game)}&patch=${encodeURIComponent(patch)}`,
     ),
+  spikes: (game, patch = "latest") =>
+    getJSON(`/api/insights/spikes?game=${encodeURIComponent(game)}&patch=${encodeURIComponent(patch)}`),
+  spikeHistory: (game) => getJSON(`/api/insights/spikes/history?game=${encodeURIComponent(game)}`),
   createReport: (payload) =>
     getJSON("/api/reports", {
       method: "POST",

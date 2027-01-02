@@ -28,6 +28,9 @@ Run on 2027-01-01, on the local stack: qwen3:8b through Ollama (num_ctx 16000, t
 | Agent tokens, total prompt / completion | 332,822 / 16,748 | | 50 |
 | Fix-first #1 unchanged when any one weight moves ±50% | 19–25 of 25 (by weight) | | 25 game × patch slices |
 | Fix-first #1 differs from the largest topic | 9/25 | | 25 |
+| Spike alerts fired (backtest) | 3 in 22 patch comparisons | | 22 |
+| False spikes per comparison, shuffled patch labels | 0.019 (worst pair 0.045) | | 22 × 200 shuffles |
+| Simulated 3× rise detected | 72% | | 321 topics × 100 simulations |
 
 Intervals: Wilson for proportions, a seeded percentile bootstrap (10,000 resamples) for means and macro-F1.
 
@@ -161,6 +164,43 @@ The differences are within the intervals, but two are worth naming:
 
 **Trying to fix q40 on the dev set.** To fix q40 without tuning on the test set, 9 new dev questions were added (d11–d19 in `data/eval/dev_queries.jsonl`): 3 "what to fix first", 4 "did it grow" (one with the same shape as q40: search, then check growth) and 2 "biggest complaints", on different games and patches. The unchanged prompt got all 9 right, with the expected `order` on all 5 argument checks, and a second run made identical calls. So the model is deterministic here, and the q40 miss depends on that question's wording, which the dev set does not reproduce. With no dev failure to work from, any prompt change would be shaped by the test question alone, so the prompt was left as is and q40 stays a known miss. The frozen 50 were not run again, because nothing changed.
 
+## 7. Spike alerts (22 consecutive patch comparisons)
+
+A topic is a spike when its share of all reviews at least doubled, rose by at least 1 percentage point, has at least 10 reviews in the new patch, is significant after the Benjamini–Hochberg correction, and both patches have at least 30 reviews. These thresholds were fixed before the backtest was first run and not changed after. A topic that rises enough but misses a gate is a "watch", shown but never raised as an alert.
+
+**Backtest: what fired.** 3 spikes in 22 comparisons, plus 13 watches and 3 significant drops in % recommended. Reading each spike's example reviews:
+
+| Patch | Topic (keyword label) | Share of reviews | What the reviews say | A defect? |
+|---|---|---|---|---|
+| Cyberpunk 2.5 | crashes / crashing / update | 1.05% → 2.86% (×2.7) | constant crashes after the update | yes |
+| Fallout 76 Revamp (S22) | bethesda / account / support | ×2.4, +2.9 pp | a backlash against the publisher's social media posts, with people cancelling subscriptions | no: an event outside the game |
+| Fallout 76 Burning Springs (S23) | bethesda / vegas / better | ×2.2, +1.5 pp | "not my Fallout, give me New Vegas" | no: a change in who is reviewing |
+
+All three are real changes in what players say, but only one is a bug a patch could fix. The detector measures "players talk about this much more". Telling a defect from a review bomb or a new audience takes reading the reviews, so every alert shows its examples and the panel says so. (The reading is a judgement on 3 example reviews per spike, made by the same model annotator as the other labels.) The Revamp label also shows the limit of keyword labels: nothing in "account / support" suggests a controversy.
+
+**False alarms.** The patch labels of the two patches' reviews were shuffled 200 times per comparison, which keeps the sizes and topic mix but removes any real change. The detector then raised 0.019 spikes per comparison on average (worst pair 0.045), or about one false spike per 50 patches.
+
+**Detection power (simulated).** For every topic with at least 5 reviews in the earlier patch (321 topic × comparison cases), its share in the new patch was multiplied by m and the counts drawn at random, 100 times each:
+
+| Rise | Detected | Base share under 1% | 1–3% | 3% or more |
+|---|---|---|---|---|
+| ×1.5 | 1% | 1% | 1% | 1% |
+| ×2 | 18% | 5% | 16% | 42% |
+| ×3 | 72% | 40% | 73% | 100% |
+| ×4 | 93% | 76% | 95% | 100% |
+
+It is built for sharp rises: it catches most tripled topics and nearly all quadrupled ones, but a true doubling is usually only a watch, because the observed ratio lands below 2 about half the time and small topics rarely reach significance. Catching doublings would mean more false alarms. That trade-off was chosen, not measured to be optimal.
+
+**Time to alert.** Replaying each real spike with the new patch's reviews cut off day by day after release:
+
+| Spike | First watch | First spike |
+|---|---|---|
+| Cyberpunk 2.5 crashes | day 3 | **day 4** |
+| Fallout 76 Revamp backlash | day 12 | day 15 |
+| Fallout 76 Burning Springs "Vegas" | day 61 | day 62 |
+
+The one real defect was flagged 4 days after release. The slow audience shift took two months, which fits a gradual change rather than a broken patch.
+
 ## Known limits of this evaluation
 
 - The labels come from a model annotator, not from people (see the top of this page). Fifty questions and 20 queries are small sets, and the intervals above show it.
@@ -169,3 +209,4 @@ The differences are within the intervals, but two are worth naming:
 - On the 5 off-topic prompts the model called no tools, as expected, but it did answer the general-knowledge and haiku requests instead of steering back to its scope.
 - The verifier's judge is the same 8B model that wrote the answers, scored against labels from a larger model. A stronger judge (for example the Gemini provider) may do better; that has not been measured.
 - The fix-first ranking has no ground truth: section 6 measures stability and the difference from volume, not whether its advice is right.
+- Spike detection has only 3 real events to check, and its power figures come from simulation, not from known past spikes.

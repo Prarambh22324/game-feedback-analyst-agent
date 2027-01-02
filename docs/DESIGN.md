@@ -211,6 +211,22 @@ Changes made to the tools during this stage:
 - **Trend in the tool** only when the slice is exactly one patch with no date narrowing. Otherwise the trend part is 0, and a note says why.
 - **The weights are a product judgement, not a fitted model:** there is no ground truth for "what should be fixed first". The evaluation (docs/RESULTS.md, section 6) measures how stable the top of the list is when each weight changes by ±50%, and how it differs from ranking by volume.
 
+## 6c. Spike alerts as built (feature 2)
+
+`backend/app/insights/spikes.py` compares one patch with the one before it.
+
+- **Rule:** a topic is a spike when all of these hold:
+  - Sample: both patches have at least 30 reviews (`MIN_SAMPLE`).
+  - Count: the topic has at least 10 reviews in the new patch.
+  - Size: its share of all reviews at least doubled (a +0.5 smoothed ratio, so a new topic gets a finite ratio) and rose by at least 1 percentage point.
+  - Significance: the Benjamini–Hochberg-adjusted two-proportion test, the same one `compare_patches` reports, is below 0.05.
+- **Watch:** a topic with the rise but not yet the evidence (at least 5 reviews). It is listed with the gates it still misses and is never raised as an alert. Below the minimum sample, the panel says "Collecting data: 12 of 30 reviews" instead of staying silent.
+- **Reception:** a separate alert when % recommended falls by at least 5 points and the drop is significant.
+- **Shares, not counts:** review volume swings up to 6× between patches.
+- **Replay:** `days=N` counts only the new patch's reviews up to N days after release. The API exposes it, and the evaluation uses it to measure time to alert.
+- **Not an agent tool:** `compare_patches` already gives the agent the same test and significance flags. A sixth tool would change the frozen tool-selection test for no new information.
+- **Thresholds were fixed before the backtest.** Results are in docs/RESULTS.md, section 7: 3 spikes in 22 comparisons, about one false spike per 50 comparisons, and the Cyberpunk 2.5 crash spike flagged on day 4. Only one of the three spikes was a defect, so every alert shows example reviews.
+
 ## 7. API as built
 
 Run it with `uv run uvicorn app.main:app --port 8000`. The embedder and chat model load once at startup. These endpoints are live:
@@ -222,9 +238,10 @@ Run it with `uv run uvicorn app.main:app --port 8000`. The embedder and chat mod
 - `POST /api/reports`
 - `GET /api/reports/{id}/download`
 - `GET /api/insights/fix-first?game=&patch=` (patch defaults to the latest)
+- `GET /api/insights/spikes?game=&patch=&days=` and `GET /api/insights/spikes/history?game=`
 - `GET /health`
 
-The spike, demo and admin endpoints arrive with features 2, 5 and 4.
+The demo and admin endpoints arrive with features 5 and 4.
 
 - **SSE:** the agent runs in its own task and feeds a queue. The response sends an SSE comment every 15 s while waiting, so proxies keep the connection open. The response is sent with `Cache-Control: no-cache` and `X-Accel-Buffering: no`.
 - **One chat at a time** (`MAX_CONCURRENT_CHATS=1`), because one local GPU serves the model. A second chat waits up to 30 s, then gets `429` with `Retry-After`. The slot is freed when the stream ends, including on disconnect.
@@ -257,4 +274,5 @@ The frontend is Vite with React 19 in plain JavaScript (`frontend/`). In develop
   - There is a table view.
 - **Dark mode** uses its own color steps. The contrast ratios were computed, not eyeballed. All text pairs are at least 5.7:1, and bars against the surface are 4.1:1 (light) and 5.1:1 (dark). White text on the dark-mode accent failed, so dark mode uses dark text there.
 - **Fix-first panel:** the top 6 topics for a chosen patch, each with a stacked bar of its reach, severity and trend points (reference palette slots 1–3, with a legend and a hover tooltip that gives the numbers). Each topic also shows its review count, thumbs-down rate, change since the previous patch (marked significant or not) and example reviews that open the drawer. A note appears when the top 3 is within noise, and there is a table view.
+- **Spike alerts panel:** the latest patch by default, or any patch. Spikes and watches carry reserved status colours on an icon, always with a text label ("Spike", "Watch", "Alert"), so colour never carries meaning alone. Each one shows its share before and after, the ratio, counts, adjusted p, the gates a watch still misses, and example reviews. The panel also shows a "collecting data" progress bar below the minimum sample, a note that a spike can be an event outside the game, and a past-patches table.
 - **Switching games** starts a fresh conversation, so context never carries over between games.

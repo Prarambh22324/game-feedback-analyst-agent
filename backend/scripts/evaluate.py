@@ -839,6 +839,227 @@ async def eval_fixfirst() -> None:
     print("wrote", path)
 
 
+# ---------------------------------------------------------------- spike alerts
+
+
+async def eval_spikes(n_perm: int = 200, n_sim: int = 100) -> None:
+    """Spike detector, four measures (thresholds were fixed before this was first run):
+    1. backtest: what fired on every consecutive patch pair;
+    2. false alarms: spikes per comparison when patch labels are shuffled (no real change);
+    3. power (SIMULATED): detection rate when one topic's share is multiplied by m;
+    4. time to alert: days after release until each real spike first fires."""
+    import numpy as np
+
+    from app.insights.spikes import TopicCounts, detect, pair_counts, spike_report
+    from app.tools.base import list_patches
+    from app.tools.clustering import latest_run_id
+
+    rng = np.random.default_rng(SEED)
+    backtest, perm_rows, power, ttl = [], [], [], []
+    async with get_sessionmaker()() as session:
+        games = (await session.execute(text("SELECT slug FROM games ORDER BY slug"))).all()
+        for (slug,) in games:
+            game = await resolve_game(session, slug)
+            patches = await list_patches(session, game.id)
+            run = await latest_run_id(session, game.id)
+            for before, after in zip(patches, patches[1:], strict=False):
+                rep = await spike_report(session, game, after)
+                backtest.append(
+                    {
+                        "game": slug,
+                        "patch": after.version,
+                        "previous": before.version,
+                        "reviews_before": rep.reviews_before,
+                        "reviews_after": rep.reviews_after,
+                        "status": rep.status,
+                        "spikes": [
+                            {
+                                k: getattr(a, k)
+                                for k in (
+                                    "label",
+                                    "before_count",
+                                    "after_count",
+                                    "change_pp",
+                                    "rate_ratio",
+                                    "p_value",
+                                    "pct_recommended",
+                                    "example_ids",
+                                )
+                            }
+                            for a in rep.alerts
+                            if a.level == "spike"
+                        ],
+                        "watches": [
+                            {
+                                "label": a.label,
+                                "after_count": a.after_count,
+                                "change_pp": a.change_pp,
+                                "missing": a.missing,
+                            }
+                            for a in rep.alerts
+                            if a.level == "watch"
+                        ],
+                        "reception_alert": bool(rep.reception and rep.reception.alert),
+                        "reception_change_pp": rep.reception.change_pp if rep.reception else None,
+                    }
+                )
+                # review-level topic ids for both patches (-1 = not a complaint topic)
+                rows = (
+                    await session.execute(
+                        text("""
+                          SELECT r.patch_id, coalesce(c.id, -1) AS cid
+                          FROM reviews r
+                          LEFT JOIN cluster_members m ON m.review_id = r.review_id
+                          LEFT JOIN clusters c ON c.id = m.cluster_id AND c.run_id = :run
+                          WHERE r.game_id = :g AND r.patch_id IN (:pb, :pa)
+                            AND r.processed_at IS NOT NULL
+                            AND (m.cluster_id IS NULL OR c.id IS NOT NULL)
+                        """),
+                        {"run": run, "g": game.id, "pb": before.id, "pa": after.id},
+                    )
+                ).all()
+                topics, _ = await pair_counts(session, game, before, after)
+                ids = [t.cluster_id for t in topics]
+                pos = {c: i for i, c in enumerate(ids)}
+                cid = np.array([pos.get(r.cid, -1) for r in rows])
+                is_after = np.array([r.patch_id == after.id for r in rows])
+                nb, na = int((~is_after).sum()), int(is_after.sum())
+
+                k_topics = len(ids)
+
+                def counts(mask, _cid=cid, _k=k_topics):
+                    v = _cid[mask]
+                    return np.bincount(v[v >= 0], minlength=_k)
+
+                # 2. permutation null
+                fired = 0
+                for _ in range(n_perm):
+                    perm = rng.permutation(is_after)
+                    cb, ca = counts(~perm), counts(perm)
+                    fake = [
+                        TopicCounts(c, "", int(b), int(a))
+                        for c, b, a in zip(ids, cb, ca, strict=True)
+                    ]
+                    fired += sum(x.level == "spike" for x in detect(fake, nb, na))
+                perm_rows.append(
+                    {
+                        "game": slug,
+                        "patch": after.version,
+                        "nb": nb,
+                        "na": na,
+                        "topics": len(ids),
+                        "spikes_per_comparison": fired / n_perm,
+                    }
+                )
+
+                # 3. simulated power: topic j's share x m, the rest unchanged (from before rates)
+                cb = counts(~is_after)
+                rates = cb / max(nb, 1)
+                for j in range(len(ids)):
+                    if cb[j] < 5:
+                        continue
+                    for m in (1.5, 2.0, 3.0, 4.0):
+                        hit = 0
+                        for _ in range(n_sim):
+                            r = rates.copy()
+                            r[j] = min(1.0, r[j] * m)
+                            sim = rng.binomial(na, r)
+                            fake = [
+                                TopicCounts(c, "", int(b), int(a))
+                                for c, b, a in zip(ids, cb, sim, strict=True)
+                            ]
+                            hit += any(
+                                x.cluster_id == ids[j] and x.level == "spike"
+                                for x in detect(fake, nb, na)
+                            )
+                        power.append(
+                            {
+                                "game": slug,
+                                "patch": after.version,
+                                "na": na,
+                                "base_rate_pct": round(100 * rates[j], 2),
+                                "m": m,
+                                "detected": hit / n_sim,
+                            }
+                        )
+
+                # 4. time to alert for real spikes
+                for sp in [a for a in rep.alerts if a.level == "spike"]:
+                    first_watch = first_spike = None
+                    for d in range(1, 121):
+                        r = await spike_report(session, game, after, days=d)
+                        a = next((x for x in r.alerts if x.cluster_id == sp.cluster_id), None)
+                        if a and first_watch is None:
+                            first_watch = d
+                        if a and a.level == "spike":
+                            first_spike = d
+                            break
+                    ttl.append(
+                        {
+                            "game": slug,
+                            "patch": after.version,
+                            "topic": sp.label,
+                            "first_watch_day": first_watch,
+                            "first_spike_day": first_spike,
+                        }
+                    )
+
+    comps = [b for b in backtest if b["status"] == "ok"]
+    fa = [p["spikes_per_comparison"] for p in perm_rows]
+    pw = {}
+    for m in (1.5, 2.0, 3.0, 4.0):
+        rows_m = [p for p in power if p["m"] == m]
+        bands = {"<1%": lambda r: r < 1, "1-3%": lambda r: 1 <= r < 3, ">=3%": lambda r: r >= 3}
+        pw[str(m)] = {
+            "all": round(sum(p["detected"] for p in rows_m) / len(rows_m), 3),
+            "n_topics": len(rows_m),
+            **{
+                b: round(
+                    sum(p["detected"] for p in rows_m if f(p["base_rate_pct"]))
+                    / max(1, sum(1 for p in rows_m if f(p["base_rate_pct"]))),
+                    3,
+                )
+                for b, f in bands.items()
+            },
+        }
+    payload = {
+        "comparisons": len(comps),
+        "spikes": sum(len(b["spikes"]) for b in comps),
+        "comparisons_with_spike": sum(bool(b["spikes"]) for b in comps),
+        "watches": sum(len(b["watches"]) for b in comps),
+        "reception_alerts": sum(b["reception_alert"] for b in comps),
+        "false_alarms_per_comparison_mean": round(float(np.mean(fa)), 4),
+        "false_alarms_per_comparison_max": round(float(np.max(fa)), 4),
+        "n_perm": n_perm,
+        "power_simulated": pw,
+        "n_sim": n_sim,
+        "time_to_alert": ttl,
+        "backtest": backtest,
+        "permutation": perm_rows,
+    }
+    path = write_result("spikes", payload)
+    print(
+        f"{payload['comparisons']} comparisons: {payload['spikes']} spikes in "
+        f"{payload['comparisons_with_spike']}, {payload['watches']} watches, "
+        f"{payload['reception_alerts']} reception alerts"
+    )
+    for b in comps:
+        for sp in b["spikes"]:
+            print(
+                f"  SPIKE {b['game']} {b['patch']}: {sp['label']} {sp['before_count']}->"
+                f"{sp['after_count']} +{sp['change_pp']}pp x{sp['rate_ratio']} p={sp['p_value']}"
+                f" rec={sp['pct_recommended']}%"
+            )
+    print(
+        f"false alarms per comparison (shuffled labels, {n_perm} perms): mean "
+        f"{payload['false_alarms_per_comparison_mean']}, worst pair "
+        f"{payload['false_alarms_per_comparison_max']}"
+    )
+    print("power (simulated):", json.dumps(pw))
+    print("time to alert:", json.dumps(ttl))
+    print("wrote", path)
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -862,6 +1083,8 @@ async def main(a: argparse.Namespace) -> None:
             await eval_verifier(Path(a.results), Path(a.sheet), a.negatives)
         elif a.cmd == "fixfirst":
             await eval_fixfirst()
+        elif a.cmd == "spikes":
+            await eval_spikes()
     finally:
         await get_engine().dispose()
 
@@ -886,4 +1109,5 @@ if __name__ == "__main__":
     ve.add_argument("sheet", help="citation sheet with 'supports' filled in")
     ve.add_argument("--negatives", action="store_true", help="dev only: add swapped pairs")
     sub.add_parser("fixfirst")
+    sub.add_parser("spikes")
     asyncio.run(main(p.parse_args()))
