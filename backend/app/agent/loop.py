@@ -222,6 +222,10 @@ class Agent:
 
     # ------------------------------------------------------------ the run
 
+    def reset_catalog(self) -> None:
+        """Rebuild the games/patches list on the next run (a sync may have added a patch)."""
+        self._catalog = None
+
     async def catalog(self) -> str:
         if self._catalog is None:
             async with self.ctx.session() as s:

@@ -5,6 +5,7 @@
     uv run python -m scripts.ingest patches                               # re-sync patches.yaml
     uv run python -m scripts.ingest process                               # sentiment + embeddings
     uv run python -m scripts.ingest stats                                 # counts from the DB (SQL)
+    uv run python -m scripts.ingest sync [--game SLUG] [--max-pages N]    # new/edited reviews only
 
 Fetching is separate from loading, so the cleaning rules can be changed and re-applied to the
 same raw snapshot without calling Steam again.
@@ -141,6 +142,36 @@ async def cmd_process(args) -> None:
     log.info("processed %d reviews in %.0fs (%.1f/s)", n, dt, n / dt if dt else 0)
 
 
+async def cmd_sync(args) -> None:
+    from app.ingestion.sync import sync_all, to_json
+    from app.models.embeddings import Embedder
+    from app.models.sentiment import SentimentClassifier
+
+    s = get_settings()
+    games = load_games(s.data_dir / "games.yaml")
+    patches = _patches({g.slug for g in games})
+    embedder = Embedder(s.embed_model, device=s.ml_device, batch_size=s.ml_batch_size)
+    classifier = SentimentClassifier(
+        s.sentiment_model, device=s.ml_device, batch_size=s.ml_batch_size
+    )
+    async with SteamReviewClient(delay_s=s.steam_request_delay_s, timeout_s=s.steam_timeout_s) as c:
+        results = await sync_all(
+            get_engine(),
+            get_sessionmaker(),
+            c,
+            games,
+            patches,
+            embedder=embedder,
+            classifier=classifier,
+            is_english=make_english_detector(),
+            raw_dir=s.raw_dir,
+            only=args.game,
+            max_pages=args.max_pages or s.sync_max_pages,
+        )
+    for r in to_json(results):
+        log.info("sync %s", json.dumps(r))
+
+
 STATS_SQL = """
 SELECT g.slug,
        COALESCE(p.version, '(before first patch)') AS version,
@@ -189,6 +220,9 @@ def main() -> None:
     p = sub.add_parser("process")
     p.add_argument("--batch", type=int, default=1024)
     sub.add_parser("stats")
+    sy = sub.add_parser("sync")
+    sy.add_argument("--game")
+    sy.add_argument("--max-pages", type=int)
     args = ap.parse_args()
 
     handler = {
@@ -197,6 +231,7 @@ def main() -> None:
         "patches": cmd_patches,
         "process": cmd_process,
         "stats": cmd_stats,
+        "sync": cmd_sync,
     }[args.cmd]
 
     async def run() -> None:

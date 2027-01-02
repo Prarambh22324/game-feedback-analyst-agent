@@ -15,7 +15,7 @@ import gzip
 import json
 import logging
 import os
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -131,9 +131,11 @@ async def assign_patches(session: AsyncSession, game_id: int) -> None:
 @dataclass
 class LoadStats:
     new: int = 0
-    edited: int = 0
+    edited: int = 0  # text changed: re-embedded and re-scored
+    verdict_changed: int = 0  # same text, thumb flipped: counts and complaint status change
     unchanged: int = 0
     duplicate_of_existing: int = 0
+    changed_ids: list[int] = field(default_factory=list, repr=False)  # new, edited, flipped
 
 
 def _row(rec: dict[str, Any], game_id: int) -> dict[str, Any]:
@@ -156,13 +158,15 @@ async def load_reviews(
     """Upsert cleaned records. Text is the only field whose change triggers reprocessing."""
     stats = LoadStats()
     existing = await session.execute(
-        select(Review.review_id, Review.text_hash).where(Review.game_id == game_id)
+        select(Review.review_id, Review.text_hash, Review.voted_up).where(Review.game_id == game_id)
     )
     id_to_hash: dict[int, str] = {}
     hash_to_id: dict[str, int] = {}
-    for rid, h in existing.all():
+    id_to_vote: dict[int, bool] = {}
+    for rid, h, up in existing.all():
         id_to_hash[rid] = h
         hash_to_id[h] = rid
+        id_to_vote[rid] = up
 
     inserts: list[dict[str, Any]] = []
     vote_updates: list[dict[str, Any]] = []
@@ -171,8 +175,21 @@ async def load_reviews(
         owner = hash_to_id.get(h)
         if rid in id_to_hash:
             if id_to_hash[rid] == h:
-                stats.unchanged += 1
-                vote_updates.append({"review_id": rid, "votes_helpful": rec.get("votes_helpful")})
+                # Same text: keep the embedding and sentiment, but take the current thumb,
+                # vote count and last-edit time (patch assignment uses it).
+                if bool(rec["voted_up"]) != id_to_vote[rid]:
+                    stats.verdict_changed += 1
+                    stats.changed_ids.append(rid)
+                else:
+                    stats.unchanged += 1
+                vote_updates.append(
+                    {
+                        "review_id": rid,
+                        "votes_helpful": rec.get("votes_helpful"),
+                        "voted_up": bool(rec["voted_up"]),
+                        "updated_at": datetime.fromisoformat(rec["updated_at"]),
+                    }
+                )
                 continue
             if owner is not None and owner != rid:
                 stats.duplicate_of_existing += 1
@@ -198,6 +215,7 @@ async def load_reviews(
             hash_to_id.pop(id_to_hash[rid], None)
             id_to_hash[rid], hash_to_id[h] = h, rid
             stats.edited += 1
+            stats.changed_ids.append(rid)
             continue
         if owner is not None:
             stats.duplicate_of_existing += 1
@@ -205,6 +223,7 @@ async def load_reviews(
         inserts.append(_row(rec, game_id))
         id_to_hash[rid], hash_to_id[h] = h, rid
         stats.new += 1
+        stats.changed_ids.append(rid)
 
     for i in range(0, len(inserts), chunk):
         await session.execute(
@@ -277,4 +296,6 @@ async def process_pending(
 
 
 def stats_to_dict(stats: LoadStats) -> dict[str, int]:
-    return asdict(stats)
+    d = asdict(stats)
+    d.pop("changed_ids")
+    return d

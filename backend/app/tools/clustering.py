@@ -257,6 +257,117 @@ async def fit_game_clusters(
     return FitResult(run_id=run_id, k=k, n=len(ids), silhouette=sil, labels=label_strs)
 
 
+@dataclass
+class AssignResult:
+    assigned: int = 0  # changed reviews that are complaints, placed in their nearest topic
+    removed: int = 0  # old memberships dropped (edited text or flipped verdict)
+    new_since_fit: int = 0  # complaint reviews added to the live fit by syncs so far
+    fit_size: int = 0  # complaint reviews the live fit was built on
+
+    @property
+    def refit_suggested(self) -> bool:
+        """Past 20% new reviews, topics the fit never saw may be hiding in the nearest ones."""
+        return self.fit_size > 0 and self.new_since_fit > 0.2 * self.fit_size
+
+
+async def assign_to_clusters(
+    session: AsyncSession, game_id: int, review_ids: list[int]
+) -> AssignResult:
+    """Give new or changed reviews a topic from the live fit, without refitting.
+
+    Refitting would renumber and relabel every topic, so patch-to-patch comparisons (fix-first
+    trend, spike alerts) would compare different topics. Instead each changed review leaves its
+    old topic and, if it is still a complaint, joins the nearest centroid (the normalised mean
+    of the topic's member embeddings, the same direction k-means assigns by). Refitting stays a
+    deliberate step (scripts.cluster), suggested once syncs have added over 20%.
+    """
+    out = AssignResult()
+    run = (
+        await session.execute(
+            text("SELECT id, params FROM cluster_runs WHERE game_id = :g ORDER BY id DESC LIMIT 1"),
+            {"g": game_id},
+        )
+    ).one_or_none()
+    if run is None:
+        return out
+    out.fit_size = int((run.params or {}).get("n_reviews") or 0)
+    if review_ids:
+        out.removed = (
+            await session.execute(
+                text("""
+                  DELETE FROM cluster_members m USING clusters c
+                  WHERE m.cluster_id = c.id AND c.run_id = :run AND m.review_id = ANY(:ids)
+                """),
+                {"run": run.id, "ids": review_ids},
+            )
+        ).rowcount
+        cents = (
+            await session.execute(
+                text("""
+                  SELECT m.cluster_id, avg(r.embedding)::text AS c
+                  FROM cluster_members m
+                  JOIN clusters c ON c.id = m.cluster_id
+                  JOIN reviews r ON r.review_id = m.review_id
+                  WHERE c.run_id = :run AND r.embedding IS NOT NULL
+                  GROUP BY m.cluster_id ORDER BY m.cluster_id
+                """),
+                {"run": run.id},
+            )
+        ).all()
+        todo = (
+            await session.execute(
+                text(f"""
+                  SELECT r.review_id, r.embedding::text FROM reviews r
+                  WHERE r.review_id = ANY(:ids) AND r.game_id = :g
+                    AND r.processed_at IS NOT NULL AND r.embedding IS NOT NULL
+                    AND {COMPLAINT_SQL}
+                """),
+                {"ids": review_ids, "g": game_id},
+            )
+        ).all()
+        if cents and todo:
+            c = np.array([json.loads(x.c) for x in cents], dtype=np.float32)
+            c /= np.linalg.norm(c, axis=1, keepdims=True)
+            x = np.array([json.loads(t[1]) for t in todo], dtype=np.float32)
+            x /= np.linalg.norm(x, axis=1, keepdims=True)
+            sims = x @ c.T
+            best = sims.argmax(axis=1)
+            await session.execute(
+                text(
+                    "INSERT INTO cluster_members (cluster_id, review_id, distance) "
+                    "VALUES (:c, :rid, :d)"
+                ),
+                [
+                    {
+                        "c": cents[int(b)].cluster_id,
+                        "rid": todo[i][0],
+                        "d": float(1 - sims[i, b]),
+                    }
+                    for i, b in enumerate(best)
+                ],
+            )
+            out.assigned = len(todo)
+        await session.execute(
+            text("""
+              UPDATE clusters c SET size = (
+                SELECT count(*) FROM cluster_members m WHERE m.cluster_id = c.id)
+              WHERE c.run_id = :run
+            """),
+            {"run": run.id},
+        )
+    out.new_since_fit = (
+        await session.execute(
+            text("""
+              SELECT count(*) FROM cluster_members m JOIN clusters c ON c.id = m.cluster_id
+              WHERE c.run_id = :run
+            """),
+            {"run": run.id},
+        )
+    ).scalar_one() - out.fit_size
+    out.new_since_fit = max(0, out.new_since_fit)
+    return out
+
+
 # ---------------------------------------------------------------- the tool
 
 

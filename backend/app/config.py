@@ -60,6 +60,11 @@ class Settings(BaseSettings):
     answer_cache_ttl_hours: float = 168.0  # preloaded examples never expire
     trusted_proxy_hops: int = 0  # proxies in front that append X-Forwarded-For; 0 = ignore it
 
+    # Review sync (feature 4)
+    sync_interval_hours: float = 0.0  # 0 = no schedule; e.g. 6 syncs every 6 hours
+    sync_max_pages: int | None = 50  # per game per run (100 reviews a page): a safety cap
+    admin_token: str | None = None  # enables /api/admin/*; unset = those endpoints 404
+
     # Data paths
     data_dir: Path = REPO_ROOT / "data"
 

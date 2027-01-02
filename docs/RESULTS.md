@@ -203,6 +203,8 @@ The one real defect was flagged 4 days after release. The slow audience shift to
 
 ## Known limits of this evaluation
 
+- All numbers refer to the review snapshot fetched on 2026-12-31 and 2027-01-01 (25,061 reviews). The sync (feature 4) adds new and edited reviews, so after syncing, the evaluations need a re-run and the pooled search labels may not cover new results.
+
 - The labels come from a model annotator, not from people (see the top of this page). Fifty questions and 20 queries are small sets, and the intervals above show it.
 - The tool-set score checks which tools were called and 22 specific arguments. It does not check that every argument was right (see q41).
 - The citation verdicts are one judge's reading of 600 to 1,200 characters of each review.

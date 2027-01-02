@@ -249,6 +249,43 @@ Everything is behind `DEMO_MODE=true`, so local use is unchanged. Code: `backend
 - **Curated examples:** the examples are picked to show the features and are not a quality measure (docs/RESULTS.md is). Two first choices were replaced after reading their cached answers. "What do players say about multiplayer?" got a generic top-complaints answer, because the agent picked `cluster_complaints` instead of search. "How has sentiment changed across patches?" added uncited claims about what players praised.
 - **Not done here:** hosting. It needs an account, a key and the database loaded on the host. The Gemini path of the provider factory has not been run, because there is no key on this machine.
 
+## 6e. Scheduled sync as built (feature 4)
+
+`backend/app/ingestion/sync.py`, run by `python -m scripts.ingest sync`, by the API every `SYNC_INTERVAL_HOURS`, or by `POST /api/admin/sync`.
+
+- **Only new or edited reviews:**
+  - Steam's "updated" order lists reviews by last-update time, newest first. The sync reads from the last successful sync minus a 24-hour overlap, and stops there.
+  - New and edited reviews both have a recent update time, so one pass finds both without re-reading history. The overlap costs a few hundred re-read reviews and forgives clock skew.
+  - The first sync starts from the newest review already held.
+- **Same rules as the first load:** the same cleaning and the same hash-based sample, so the same review gets the same decision. Then the upsert:
+  - new rows are inserted;
+  - changed text resets the embedding and sentiment for reprocessing;
+  - a flipped thumb with unchanged text updates the verdict and edit date without reprocessing;
+  - unchanged rows are skipped.
+
+  The thumb-flip case was a real gap: the loader used to keep only the vote count for unchanged text.
+- **Topics stay stable:**
+  - Changed complaint reviews join their nearest existing topic: the normalised mean of its members, which is the direction k-means assigns by.
+  - Refitting would renumber and relabel every topic, and fix-first trend and spike alerts would then compare different topics across patches.
+  - The sync suggests a refit once it has added over 20% to the fit; the refit itself stays a deliberate `scripts.cluster` run.
+- **Afterwards:**
+  - Patches are reassigned, because an edit moves a review to the patch of its edit date.
+  - Only marked rows are embedded and scored.
+  - Cached demo answers that aren't preloaded examples are dropped.
+  - The agent's games/patches list is rebuilt.
+  - `sync_state` records the time.
+  - A raw snapshot of each pass goes to `data/raw/sync/`.
+- **Safety:**
+  - A Postgres advisory lock stops two syncs from running at once, even across processes (scheduler, admin endpoint, CLI).
+  - A game that fails doesn't advance its window, so the next run retries it, and the other games still sync.
+  - The patch step is skipped if `patches.yaml` is missing, because an empty list would wipe the table.
+  - A page cap (`SYNC_MAX_PAGES`) bounds each run.
+  - The scheduler waits one interval before its first run, so restarting the API doesn't hit Steam.
+  - Admin endpoints return 404 unless `ADMIN_TOKEN` is set, and compare the token in constant time.
+- **Measured against real Steam** (on a clone of the database, so the evaluated snapshot stays fixed):
+  - The first sync fetched 661 reviews across the three games. After cleaning and sampling, 53 were new, 3 had edited text and 33 were unchanged overlap. 18 complaints got a topic. It took 63 s, mostly model loading.
+  - An immediate second run re-read 320 overlap reviews, found 0 changes and re-processed nothing, in 24 s.
+
 ## 7. API as built
 
 Run it with `uv run uvicorn app.main:app --port 8000`. The embedder and chat model load once at startup. These endpoints are live:
@@ -262,9 +299,8 @@ Run it with `uv run uvicorn app.main:app --port 8000`. The embedder and chat mod
 - `GET /api/insights/fix-first?game=&patch=` (patch defaults to the latest)
 - `GET /api/insights/spikes?game=&patch=&days=` and `GET /api/insights/spikes/history?game=`
 - `GET /api/demo/examples`
+- `POST /api/admin/sync[?game=]` and `GET /api/admin/sync` (only with `ADMIN_TOKEN`)
 - `GET /health`
-
-The admin endpoint arrives with feature 4.
 
 - **SSE:** the agent runs in its own task and feeds a queue. The response sends an SSE comment every 15 s while waiting, so proxies keep the connection open. The response is sent with `Cache-Control: no-cache` and `X-Accel-Buffering: no`.
 - **One chat at a time** (`MAX_CONCURRENT_CHATS=1`), because one local GPU serves the model. A second chat waits up to 30 s, then gets `429` with `Retry-After`. The slot is freed when the stream ends, including on disconnect.
