@@ -146,3 +146,19 @@ uv run python -m scripts.evaluate verifier eval/results/agent_20270101T172813Z.j
 ```
 
 The labelled sheets in `sheets/` hold review text, so they stay local. To rebuild one from a committed labels file, run `evaluate agent` again, or join the labels to the database by `review_id`.
+
+## 5. Figures check labels
+
+`figure_labels_dev.csv` (58 logged dev runs) and `figure_labels_agent_fixfirst_20270101T182404Z.csv` (the 50 answers of that frozen test run). One row per run:
+
+| Column | Meaning |
+|---|---|
+| `run_id` | the logged run in `agent_runs`; the check re-reads its answer, tool data and returned reviews from the database |
+| `duplicate_of` | set when the answer text is identical to an earlier run's; duplicates are skipped when scoring |
+| `errors` | `;`-separated kinds, empty for a clean answer: `order` (topics placed differently from the tool's ranking), `superlative` (a highest/lowest claim contradicting the group values), `figure` (a number in no tool output), `meaning` (a real tool number given the wrong meaning; outside the check's scope, reported separately) |
+| `note` | what the error is, in one line |
+| `question` | for reading only |
+
+Rules used for labelling: a topic placed above one the tool ranks higher, in the ranking the tool was asked for, is an order error. Tied values may come in either order. When a topic is mentioned twice, its first mention counts. Paraphrased items count only when all their cited example reviews belong to one topic. The test labels were written before the check ran on them; see RESULTS.md section 8 for who wrote them and what that means for the numbers.
+
+Score with `uv run python -m scripts.evaluate figures ../data/eval/<labels>.csv [--tag dev_figures]`.

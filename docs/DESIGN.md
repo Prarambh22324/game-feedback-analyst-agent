@@ -138,7 +138,7 @@ SSE events: `run_started`, `tool_call_start {tool,args}`, `tool_call_end {tool,s
 ## 4. Key decisions
 
 - **Agent loop:** a small custom loop on `ChatOllama(...).bind_tools()` instead of `AgentExecutor`, for direct control over the step cap (6), timeouts (60s per tool, 120s per LLM call), retries (tenacity with backoff, transient errors only) and SSE events. A failed tool returns its error to the model as a `ToolMessage` so it can recover.
-- **Citations:** answers cite inline as `[#123456]`. Any ID that no tool returned in this run is removed automatically. The verifier (feature 3) then checks that each remaining citation supports its sentence. The plan was a small CPU NLI cross-encoder; it was built as an LLM judge instead (see section 6a for why).
+- **Citations:** answers cite inline as `[#123456]`. Any ID that no tool returned in this run is removed automatically. The verifier (feature 3) then checks that each remaining citation supports its sentence, and the figures check (6f) compares the answer's rankings and numbers with the tool output. The plan was a small CPU NLI cross-encoder; it was built as an LLM judge instead (see section 6a for why).
 - **Prompt injection:** review text reaches the LLM only inside `<review id=…>` blocks, with tag-like strings escaped. The system prompt says that content is data. Tool arguments come only from the model's own calls, and every tool is read-only. The tests include an injection case.
 - **15-review cap** is enforced inside each tool, not in the prompt. Each review is cut to about 600 characters.
 - **Search:** pgvector cosine search, Postgres full-text search, and a hybrid that merges them with Reciprocal Rank Fusion. The best one is chosen by precision@5 on 20 labelled queries: semantic won (0.90, against 0.70 for hybrid and 0.30 for keyword), so it is the default. See [RESULTS.md](RESULTS.md).
@@ -285,6 +285,20 @@ Everything is behind `DEMO_MODE=true`, so local use is unchanged. Code: `backend
 - **Measured against real Steam** (on a clone of the database, so the evaluated snapshot stays fixed):
   - The first sync fetched 661 reviews across the three games. After cleaning and sampling, 53 were new, 3 had edited text and 33 were unchanged overlap. 18 complaints got a topic. It took 63 s, mostly model loading.
   - An immediate second run re-read 320 overlap reviews, found 0 changes and re-processed nothing, in 24 s.
+
+## 6f. Figures check as built
+
+`backend/app/agent/figures.py` runs on every answer, after the citation verifier. It compares the answer with the structured output (`ToolResult.data()`) of the tool calls in the same run, and stores the result as `citations.figures` (`checked` counts and a list of `issues`, each with `kind`, `sentence` and `detail`).
+
+- **Why it exists:** while taking the README screenshot, the agent received a fix-priority ranking A, B, C and wrote B, C, A, with every citation valid. The verifier checks citations, not numbers or order.
+- **Why deterministic and not an LLM judge:** the tool output is structured, so the comparison can be exact. It is free, adds no latency, runs with any provider, and gives the same verdict every time. A judge would reuse the 8B model that made the mistake.
+- **Order:** the ranking is the one the tool was asked for. For `cluster_complaints` it is the fix-priority score with `order=fix_priority` and the complaint count otherwise. For `compare_patches` it is the size of the rise or fall. Claims come from numbered lists (pairwise order), ordinal words in a sentence that names one topic ("top", "second", "rank 2", absolute), and "lastly" (relative). Topics are matched by label, or by the one topic whose example reviews an item cites. Tied values are equal. A pair is flagged only if every ranking holding both topics disagrees.
+- **Superlative:** "highest / most / lowest ... recommended / positive / negative / sentiment" with a game or patch named before it, for `analyze_sentiment` grouped by game or patch. Superlatives about a change ("most significant drop") are skipped.
+- **Figure:** every %, pp, p-value, decimal and "N reviews" must match a tool number within its printed precision. Fractions ×100 and differences between the same field of sibling records are accepted. Quoted text, citations, patch names (from the catalog) and numbers in the question are removed first. A number found in a returned review is accepted.
+- **Shown only on a mismatch:** a red-bordered note above the evidence note, open by default, with an icon and words. Issues are grouped under the sentence they concern. A clean result shows nothing, because recall is 50% (RESULTS.md section 8), so silence is not verification.
+- **Never fails a run:** an exception is logged and the answer goes out without the check.
+- **Known gaps:** groups named after the superlative, month groups, change superlatives, paraphrased prose without citations, and real numbers given the wrong meaning ("10.9% of reviews mention bugs" when 10.9 is that topic's % recommended).
+- **Evaluation:** `python -m scripts.evaluate figures <labels.csv>` re-runs the check on logged runs (answer, tool data, review texts from the database) and scores it against answer-level labels.
 
 ## 7. API as built
 

@@ -135,6 +135,21 @@ button.cite-chip:hover { background: var(--accent); color: var(--on-accent); }
 .sources .label { color: var(--text-secondary); font-weight: 600; }
 .source-link { background: none; color: var(--text-secondary); padding: 0; font-weight: 400; }
 .source-link:hover { color: var(--accent); }
+/* Figures check: a mismatch with the tool output is a warning, so it is open by default and
+   carries an icon and words, not colour alone. */
+.figures-note {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--critical);
+  border-radius: var(--radius);
+  font-size: 0.82rem;
+}
+.figures-note summary { cursor: pointer; color: var(--critical); font-weight: 600; }
+.figures-note p { margin: 0.4rem 0; color: var(--text-secondary); }
+.figures-note ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+.figures-note li { margin-bottom: 0.3rem; }
+.figures-sentence { color: var(--text-secondary); font-style: italic; }
+.figures-group + .figures-group { margin-top: 0.5rem; }
 .evidence-note { margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); }
 .evidence-note summary { cursor: pointer; color: #945800; }
 @media (prefers-color-scheme: dark) { .evidence-note summary { color: #f2a600; } }

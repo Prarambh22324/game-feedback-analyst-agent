@@ -32,6 +32,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langchain_core.utils.function_calling import convert_to_openai_tool
 from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait_exponential_jitter
 
+from app.agent import figures
 from app.agent.citations import check_citations
 from app.agent.prompts import build_catalog, system_prompt
 from app.agent.verifier import verify
@@ -343,6 +344,23 @@ class Agent:
                 run.completion_tokens += ver.completion_tokens
                 citations["kept"] = [i for i in checked.kept if f"[#{i}]" in answer]
                 citations["verification"] = ver.to_json()
+            # Deterministic: does the answer repeat the tools' rankings and numbers? Reports
+            # mismatches; never edits the answer, and never fails the run.
+            try:
+                fig = figures.check(
+                    answer,
+                    [
+                        figures.Call(o.tool, o.args, o.result.data())
+                        for o in outcomes.values()
+                        if o.result is not None and not o.error
+                    ],
+                    question=question,
+                    review_texts=[r.text for r in seen_reviews.values()],
+                    known_patches=figures.patches_from_catalog(await self.catalog()),
+                )
+                citations["figures"] = fig.to_json()
+            except Exception:
+                log.exception("figures check failed for run %s", run.id)
             run.answer = answer
             run.citations = citations
             run.latency_ms = round((time.perf_counter() - t0) * 1000)

@@ -88,5 +88,54 @@ describe("answer rendering", () => {
     expect(container.textContent).toContain("Citations not verified");
     expect(container.textContent).toContain("could not run");
   });
+
+  it("warns about figure mismatches, and stays silent when there are none", () => {
+    const issue = {
+      kind: "rank",
+      sentence: "Fix fps first: it is the top complaint.",
+      detail: '"fps / settings / runs" is presented as #1, but the tool ranks it #2',
+    };
+    const flagged = render(
+      <AnswerView
+        text="Fix fps first."
+        citations={{ kept: [], removed: [], figures: { checked: { order: 1 }, issues: [issue] } }}
+        onCite={() => {}}
+      />,
+    ).container;
+    expect(flagged.querySelector(".figures-note").open).toBe(true);
+    expect(flagged.textContent).toContain("1 mismatch with the tools");
+    expect(flagged.textContent).toContain("the tool ranks it #2");
+
+    const clean = render(
+      <AnswerView
+        text="Fine."
+        citations={{ kept: [], removed: [], figures: { checked: { order: 3 }, issues: [] } }}
+        onCite={() => {}}
+      />,
+    ).container;
+    expect(clean.querySelector(".figures-note")).toBeNull();
+    expect(clean.textContent).not.toMatch(/verified|match/i);
+  });
+
+  it("groups several issues under one quoted sentence", () => {
+    const s = "4. **Story / Great / World** (11.1% of complaints)";
+    const issues = ["a", "b", "c"].map((x) => ({ kind: "order", sentence: s, detail: `issue ${x}` }));
+    const { container } = render(
+      <AnswerView text="x" citations={{ kept: [], removed: [], figures: { issues } }} onCite={() => {}} />,
+    );
+    expect(container.textContent).toContain("3 mismatches with the tools");
+    expect(container.querySelectorAll(".figures-sentence")).toHaveLength(1);
+    expect(container.querySelector(".figures-sentence").textContent).not.toContain("**");
+    expect(container.querySelectorAll(".figures-note li")).toHaveLength(3);
+  });
+
+  it("keeps the model's numbering when list items are separated by blank lines", () => {
+    const text = "Top complaints:\n\n1. Story\n\n2. Bugs\n\n3. World";
+    const blocks = parseAnswer(text);
+    expect(blocks.filter((b) => b.type === "list").map((b) => b.start)).toEqual([1, 2, 3]);
+    const { container } = render(<AnswerView text={text} citations={null} onCite={() => {}} />);
+    const starts = [...container.querySelectorAll("ol")].map((ol) => ol.getAttribute("start"));
+    expect(starts).toEqual([null, "2", "3"]);
+  });
 });
 

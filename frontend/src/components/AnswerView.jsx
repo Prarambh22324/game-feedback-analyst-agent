@@ -33,6 +33,18 @@ export default function AnswerView({ text, citations, onCite }) {
   const ver = citations?.verification ?? null;
   const dropped = ver?.removed ?? [];
   const unsupported = ver?.unsupported_claims ?? [];
+  // Shown only when the figures check finds a mismatch: it catches about half of the errors it
+  // looks for, so a clean result is not presented as "verified".
+  const figureIssues = citations?.figures?.issues ?? [];
+  // One quoted sentence can carry several issues (a list item out of order with three
+  // others): show each sentence once, with its issues under it.
+  const figureGroups = [];
+  for (const f of figureIssues) {
+    const sentence = f.sentence.replace(/\*\*?/g, "");
+    const group = figureGroups.find((g) => g.sentence === sentence);
+    if (group) group.details.push(f.detail);
+    else figureGroups.push({ sentence, details: [f.detail] });
+  }
   const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
   return (
@@ -47,7 +59,7 @@ export default function AnswerView({ text, citations, onCite }) {
         if (b.type === "list") {
           const Tag = b.ordered ? "ol" : "ul";
           return (
-            <Tag key={i}>
+            <Tag key={i} start={b.ordered && b.start !== 1 ? b.start : undefined}>
               {b.items.map((parts, j) => (
                 <li key={j}>
                   <Inline parts={parts} numbers={numbers} onCite={onCite} />
@@ -72,6 +84,29 @@ export default function AnswerView({ text, citations, onCite }) {
             </button>
           ))}
         </div>
+      )}
+
+      {figureIssues.length > 0 && (
+        <details className="figures-note" open>
+          <summary>
+            ⚠ {figureIssues.length} {figureIssues.length === 1 ? "mismatch" : "mismatches"} with
+            the tools&apos; rankings or numbers
+          </summary>
+          <p>
+            The answer states these differently from the tool output of this run. The tool output
+            is what the numbers and rankings are computed from, so trust it over the wording.
+          </p>
+          {figureGroups.map((g, i) => (
+            <div key={i} className="figures-group">
+              <p className="figures-sentence">“{g.sentence}”</p>
+              <ul>
+                {g.details.map((d, j) => (
+                  <li key={j}>{d}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </details>
       )}
 
       {(ver || removed.length > 0 || uncited.length > 0) && (

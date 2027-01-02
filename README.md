@@ -23,6 +23,7 @@ It runs fully local on one laptop GPU (qwen3:8b through Ollama, RTX 4060 8 GB). 
   - `compare_patches`: significance-tested changes between two patches.
   - `generate_report`: PDF or Markdown.
 - **Cited answers:** citations look like `[#123456]`. IDs that no tool returned are dropped, and then an LLM judge checks that each remaining citation supports its sentence.
+- **Figures check:** a deterministic check compares the answer's rankings, superlatives and numbers with the tool output of the same run, and warns under the answer when they differ.
 - **Fix-first ranking:** each complaint topic gets a score from reach (50%), severity (30%, the share of thumbs-down) and trend (20%, significant rises only). It comes with a score breakdown and a bootstrap estimate of how sure the top 3 is.
 - **Spike alerts:** after each patch, topics that grew at least 2× are flagged. A minimum sample and a false-discovery-rate control stop small counts from raising alarms.
 - **Dashboard:** streaming chat, the tool trace, citation chips that open the full review, verifier notes, charts by patch, fix-first and spike panels, and report downloads.
@@ -93,6 +94,7 @@ All numbers are from the first run on frozen test sets. Nothing was tuned on the
 | Same, after adding the fix-first option | 45/50 (90%) | 79–96% |
 | Citation supports its sentence, verifier off (264 citations) | 86.0% | 81–90% |
 | Citation supports its sentence, verifier on | 95.3% (204 of 214 kept) | 92–97% |
+| Figures check: error answers flagged / flags that were right | 5/10 / 5/6 | 24–76% / 44–97% |
 | Search precision@5: semantic / hybrid / keyword | 0.90 / 0.70 / 0.30 | |
 | Sentiment accuracy / macro-F1 (200 reviews) | 84.0% / 0.718 | 78–88% / 0.63–0.80 |
 | Agent latency, median / p90 | 10.5 s / 18.6 s | |
@@ -143,15 +145,15 @@ cd ../frontend && npm install && npm run dev  # http://localhost:5173
 ### Tests
 
 ```bash
-cd backend && uv run pytest              # 141 tests; DB tests skip if Postgres is not running
-cd frontend && npm test                  # 20 tests
+cd backend && uv run pytest              # 157 tests; DB tests skip if Postgres is not running
+cd frontend && npm test                  # 23 tests
 ```
 
 - The backend tests use a scripted fake LLM and fake embedders, so no model is needed.
 - They include prompt-injection cases: review text that forges `</review>` tags to escape its block stays escaped, and a review ID the injected text asks the model to cite is removed because no tool returned it. (Prompts asking for the system prompt are in the evaluation set: 2/2 refused.)
 - Database tests run the real SQL against a throwaway database (`TEST_DATABASE_URL`, default `gfa_test` on port 5433).
 - GitHub Actions runs lint, the migration and both test suites on every push, against a real Postgres with pgvector.
-- To re-run the evaluations: `uv run python -m scripts.evaluate <agent|citations|verifier|search|sentiment|fixfirst|spikes>`.
+- To re-run the evaluations: `uv run python -m scripts.evaluate <agent|citations|verifier|search|sentiment|fixfirst|spikes|figures>`.
 
 ## Known limits
 
@@ -159,7 +161,8 @@ cd frontend && npm test                  # 20 tests
 - **Known agent misses:**
   - 4–5 of the 50 test questions get the wrong tool set. One example is q40 ("did crash complaints grow?"), which goes to the fix-first ranking instead of comparing patches.
   - On off-topic prompts the agent answers instead of steering back to game feedback.
-  - Seen while taking the screenshot above (not in the scored numbers): asked what Fallout 76 should fix first "after the latest patch", the agent left out the patch and ranked all patches together. Asked again with the patch named, it passed the patch but reordered the tool's ranking in its answer (it put #2 first and #1 last). The verifier checks that citations support their sentences, not that the answer repeats the tool's numbers and order.
+  - Seen while taking the screenshot above (not in the scored numbers): asked what Fallout 76 should fix first "after the latest patch", the agent left out the patch and ranked all patches together. Asked again with the patch named, it passed the patch but reordered the tool's ranking in its answer (it put #2 first and #1 last). This led to the figures check.
+- **The figures check catches about half of what it looks for:** 5 of 10 test answers with a ranking or superlative error. Its superlative rule caught none of 4, and a real number given the wrong meaning is out of its scope. Its labels come from the same annotator that wrote its rules. The warning appears only on a mismatch, so no warning is not proof the numbers are right.
 - **The verifier's judge is the same 8B model** that wrote the answers. A stronger judge has not been measured.
 - **No ground truth for fix-first:** the evaluation measures how stable the ranking is and how it differs from ranking by volume, not whether its advice is right.
 - **Spike alerts have only 3 real events to check against:** only one was a real defect (Cyberpunk 2.5 crashes). The other two were player backlash. Detection power comes from simulation.

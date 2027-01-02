@@ -1063,6 +1063,139 @@ async def eval_spikes(n_perm: int = 200, n_sim: int = 100) -> None:
 # ---------------------------------------------------------------- main
 
 
+# ---------------------------------------------------------------- figures check
+
+
+async def load_logged_run(session, run_id: str) -> dict | None:
+    """A logged run with what the figures check needs: answer, question, the structured data of
+    each successful tool call, and the (truncated) text of every review the tools returned."""
+    from app.agent.figures import Call
+    from app.tools.base import truncate
+
+    row = (
+        await session.execute(
+            text("SELECT question, answer FROM agent_runs WHERE id = :id"), {"id": run_id}
+        )
+    ).first()
+    if row is None:
+        return None
+    calls, ids = [], set()
+    for tool, args, summary, error in await session.execute(
+        text(
+            "SELECT tool, args, result_summary, error FROM tool_calls "
+            "WHERE run_id = :id ORDER BY id"
+        ),
+        {"id": run_id},
+    ):
+        if error or not summary:
+            continue
+        summary = dict(summary)
+        ids.update(summary.pop("review_ids", []) or [])
+        calls.append(Call(tool, args or {}, summary))
+    texts = []
+    if ids:
+        texts = [
+            truncate(t)
+            for (t,) in await session.execute(
+                text("SELECT text FROM reviews WHERE review_id = ANY(:ids)"), {"ids": list(ids)}
+            )
+        ]
+    return {"question": row[0], "answer": row[1] or "", "calls": calls, "texts": texts}
+
+
+CHECKER = Path(__file__).resolve().parents[1] / "app" / "agent" / "figures.py"
+
+
+async def eval_figures(labels_path: Path, tag: str) -> None:
+    from app.agent.figures import check, patches_from_catalog
+    from app.agent.prompts import build_catalog
+
+    rows = [r for r in read_csv(labels_path) if not r.get("duplicate_of")]
+    results, pairs = [], []
+    async with get_sessionmaker()() as session:
+        patches = patches_from_catalog(await build_catalog(session))
+        for r in rows:
+            run = await load_logged_run(session, r["run_id"])
+            if run is None:
+                print(f"  missing run {r['run_id']}")
+                continue
+            fc = check(
+                run["answer"],
+                run["calls"],
+                question=run["question"],
+                review_texts=run["texts"],
+                known_patches=patches,
+            )
+            # "meaning" = a real tool number given the wrong meaning: outside this check's scope,
+            # reported separately and not counted as a miss.
+            all_labels = {k for k in r["errors"].split(";") if k}
+            labelled = all_labels & {"order", "superlative", "figure"}
+            flagged = {i.kind if i.kind != "rank" else "order" for i in fc.issues}
+            pairs.append((bool(labelled), bool(flagged)))
+            results.append(
+                {
+                    "run_id": r["run_id"],
+                    "question": r["question"],
+                    "labelled": sorted(labelled),
+                    "out_of_scope": sorted(all_labels - labelled),
+                    "label_note": r.get("note", ""),
+                    "flagged": sorted(flagged),
+                    "checked": fc.checked,
+                    "issues": [i.to_json() for i in fc.issues],
+                }
+            )
+
+    tp = sum(1 for lab, fl in pairs if lab and fl)
+    fp = sum(1 for lab, fl in pairs if not lab and fl)
+    fn = sum(1 for lab, fl in pairs if lab and not fl)
+    tn = sum(1 for lab, fl in pairs if not lab and not fl)
+    by_kind = {}
+    for kind in ("order", "superlative", "figure"):
+        k_tp = sum(1 for x in results if kind in x["labelled"] and kind in x["flagged"])
+        k_fp = sum(1 for x in results if kind not in x["labelled"] and kind in x["flagged"])
+        k_fn = sum(1 for x in results if kind in x["labelled"] and kind not in x["flagged"])
+        by_kind[kind] = {"tp": k_tp, "fp": k_fp, "fn": k_fn}
+    summary = {
+        "answers": len(pairs),
+        "labelled_with_error": tp + fn,
+        "flagged": tp + fp,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
+        "precision": round(tp / (tp + fp), 3) if tp + fp else None,
+        "precision_ci": wilson(tp, tp + fp) if tp + fp else None,
+        "recall": round(tp / (tp + fn), 3) if tp + fn else None,
+        "recall_ci": wilson(tp, tp + fn) if tp + fn else None,
+        "false_flag_rate": round(fp / (fp + tn), 3) if fp + tn else None,
+        "out_of_scope_errors": sum(1 for x in results if x["out_of_scope"]),
+        "by_kind": by_kind,
+        "claims_checked": {
+            k: sum(x["checked"][k] for x in results) for k in ("order", "superlative", "figure")
+        },
+    }
+    payload = {
+        "kind": "figures",
+        "created_at": stamp(),
+        "labels_file": labels_path.name,
+        "labels_sha256": sha256(labels_path),
+        "checker_sha256": sha256(CHECKER),
+        "summary": summary,
+        "results": results,
+    }
+    path = write_result(tag, payload)
+    for x in results:
+        if x["labelled"] or x["flagged"]:
+            mark = "TP" if x["labelled"] and x["flagged"] else ("FP" if x["flagged"] else "FN")
+            print(f"[{mark}] {x['question'][:90]}")
+            if x["label_note"]:
+                print(f"       label: {x['labelled']} {x['label_note']}")
+            for i in x["issues"]:
+                print(f"       flag:  {i['kind']}: {i['detail']}")
+    print(json.dumps(summary, indent=2))
+    print(f"wrote {path}")
+
+
 async def main(a: argparse.Namespace) -> None:
     try:
         if a.cmd == "search":
@@ -1085,6 +1218,8 @@ async def main(a: argparse.Namespace) -> None:
             await eval_fixfirst()
         elif a.cmd == "spikes":
             await eval_spikes()
+        elif a.cmd == "figures":
+            await eval_figures(Path(a.labels), a.tag)
     finally:
         await get_engine().dispose()
 
@@ -1110,4 +1245,7 @@ if __name__ == "__main__":
     ve.add_argument("--negatives", action="store_true", help="dev only: add swapped pairs")
     sub.add_parser("fixfirst")
     sub.add_parser("spikes")
+    fi = sub.add_parser("figures")
+    fi.add_argument("labels", help="CSV: run_id, duplicate_of, errors (order;superlative;figure)")
+    fi.add_argument("--tag", default="figures", help="results file prefix")
     asyncio.run(main(p.parse_args()))

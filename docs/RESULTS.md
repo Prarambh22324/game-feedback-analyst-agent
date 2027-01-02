@@ -31,6 +31,9 @@ Run on 2027-01-01, on the local stack: qwen3:8b through Ollama (num_ctx 16000, t
 | Spike alerts fired (backtest) | 3 in 22 patch comparisons | | 22 |
 | False spikes per comparison, shuffled patch labels | 0.019 (worst pair 0.045) | | 22 × 200 shuffles |
 | Simulated 3× rise detected | 72% | | 321 topics × 100 simulations |
+| Figures check: answers with a ranking or figure error that it flags | 5/10 (50%) | 24–76% | 50 test answers |
+| Figures check: flagged answers that had an error | 5/6 (83%) | 44–97% | 50 |
+| Figures check: clean answers wrongly flagged | 1/40 (2.5%) | | 50 |
 
 Intervals: Wilson for proportions, a seeded percentile bootstrap (10,000 resamples) for means and macro-F1.
 
@@ -201,6 +204,38 @@ It is built for sharp rises: it catches most tripled topics and nearly all quadr
 
 The one real defect was flagged 4 days after release. The slow audience shift took two months, which fits a gradual change rather than a broken patch.
 
+## 8. Figures check (50 test answers, 10 with an in-scope error)
+
+Added after the README screenshot caught the agent reordering a fix-priority ranking while every citation was valid. The check (`backend/app/agent/figures.py`) compares each answer with the structured tool output of the same run. It is deterministic, costs no LLM call, and reports mismatches under the answer without editing it. It looks for three kinds of error:
+
+- **order:** a numbered list or an ordinal phrase ("the top complaint", "the second priority", "lastly", "rank 2") that places topics differently from the ranking the tool was asked for. Topics are matched by label, or, for paraphrased items, by the topic all their cited example reviews belong to. Tied values count as equal.
+- **superlative:** "the highest % recommended", "the most positive reviews" next to a game or patch name, against that group's value.
+- **figure:** a %, pp, p-value, decimal score or "N reviews" that matches no number in the tool output after rounding. Quoted review text, patch names and numbers from the question are skipped.
+
+**Method.** The rules were built on the 58 logged dev runs (47 unique answers), never on the test questions. Dev labels were written from reading each answer against its tool data before the first run. One dev label was corrected after a run, because the tool data showed the labelled "made-up" 10.9% was in fact the bugs topic's % recommended, given the wrong meaning. On dev the final rules flag 7 of 7 error answers with no false flags. That is a fitted number, not a result.
+
+The test set is the 50 answers of the frozen test run after the fix-first change (`agent_fixfirst_20270101T182404Z.json`). Its labels were written, and their checksum recorded, before the check ever ran on them: 10 answers with an in-scope error (6 order, 4 superlative, 0 figure) and 3 with a real number given the wrong meaning, which this check does not look for. The labels come from the same LLM annotator as the other labels on this page (a different, larger model than the one under test), and that annotator also wrote the check's rules, so the labels are not independent of them. Before the run, it noted three kinds of superlative the rules would miss. The check ran once on the test set ([`figures_20270102T135403Z.json`](../backend/eval/results/figures_20270102T135403Z.json)); nothing was changed after it.
+
+| | Result | 95% CI |
+|---|---|---|
+| Error answers flagged (recall) | 5/10 (50%) | 24–76% |
+| Flagged answers that had an error (precision) | 5/6 (83%) | 44–97% |
+| Clean answers flagged | 1/40 (2.5%) | |
+| Order errors caught | 4/6 | |
+| Superlative errors caught | 0/4 | |
+| Claims checked: order / superlative / figure | 76 / 2 / 119 | |
+
+**What this shows.**
+
+- **Order errors are the common failure, and the check finds most of them.** It caught 4 of 6 on test, including a paraphrased list identified only through its citations. The two misses are paraphrased prose ("the most significant complaint is bugs"), and a "top priority" that contradicts the fix-priority tool while naming a topic that only appears in another tool's rising list. The one false flag lists the same topic twice; the check compares every mention, while the labels use the first.
+- **The superlative rule mostly failed on new wording.** Only 2 superlative claims were checked in the whole test set. All three gaps noted before the run occurred: a patch named *after* the superlative ("the most negative sentiment was in Burning Springs"), month groups, and superlatives about a change ("the most significant drop"). Dev had a single superlative case, so the dev score said nothing about this.
+- **The model did not invent numbers.** Across 248 checked figures on dev and test, none was missing from the tool output. Its number errors are order, superlative and meaning errors: a real number in the wrong place.
+- **Answer-level hit for the wrong reason, once.** Test answer 35 counts as a hit, but the flag is an order issue, not the labelled superlative. Read afterwards, the flag follows the labelling rule and the label missed it. The labels were kept as written, so the order false-flag count (2) may be one too high.
+
+**How it is shown.** The UI shows the warning only when there is a mismatch. With recall at 50%, no flag does not mean the numbers are right, so a clean result is not presented as "verified".
+
+**Code change after the test run.** Lint fixes (line wrapping and renaming one unused loop variable) changed the file after the run. The recorded checksum is of the tested file. The syntax trees of both versions are identical apart from that variable name, so the behaviour is the same.
+
 ## Known limits of this evaluation
 
 - All numbers refer to the review snapshot fetched on 2026-12-31 and 2027-01-01 (25,061 reviews). The sync (feature 4) adds new and edited reviews, so after syncing, the evaluations need a re-run and the pooled search labels may not cover new results.
@@ -212,8 +247,9 @@ The one real defect was flagged 4 days after release. The slow audience shift to
 - The verifier's judge is the same 8B model that wrote the answers, scored against labels from a larger model. A stronger judge (for example the Gemini provider) may do better; that has not been measured.
 - The fix-first ranking has no ground truth: section 6 measures stability and the difference from volume, not whether its advice is right.
 - Spike detection has only 3 real events to check, and its power figures come from simulation, not from known past spikes.
+- The figures check was measured on 10 error answers, and its test labels come from the same annotator that wrote its rules. Its superlative rule caught none of the 4 test cases. Errors where a real number is given the wrong meaning are outside its scope.
 - Two more agent failures were seen outside the test set, while building the demo cache: "What do players say about multiplayer?" (No Man's Sky) was answered with general top complaints, because `cluster_complaints` was picked instead of search, and "How has sentiment changed across patches?" (Cyberpunk) added uncited claims about what players praised. They are not in the scored numbers above.
 - Three more were seen on 2027-01-02 while taking the README screenshot, also outside the scored numbers:
   - "What should the Fallout 76 team fix first after the latest patch?" called `cluster_complaints` with `order=fix_priority` but no `patch`, so the ranking covered all patches, not the latest one.
-  - "What should the Fallout 76 team fix first in the World Pets update?" passed the patch, but the answer reordered the tool's ranking: the tool gave bethesda / new / buy 79.8, fps / settings / runs 72.9, feels / fun / story 71.9, and the answer put fps first and bethesda last. Nothing checks that an answer keeps the tool's numbers and order; a deterministic check on ranks and figures would catch this and has not been built.
+  - "What should the Fallout 76 team fix first in the World Pets update?" passed the patch, but the answer reordered the tool's ranking: the tool gave bethesda / new / buy 79.8, fps / settings / runs 72.9, feels / fun / story 71.9, and the answer put fps first and bethesda last. This led to the figures check in section 8, which flags this answer.
   - "Did crash complaints spike after patch 2.5?" (Cyberpunk) reported the figures correctly but ended with an uncited sentence saying the crashes "were not present in earlier patches", although 2.31 had 43 crash complaints.

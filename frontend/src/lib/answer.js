@@ -34,7 +34,7 @@ export function parseAnswer(text) {
     }
     const heading = line.match(/^#{1,6}\s+(.*)$/);
     const bullet = line.match(/^[-*•]\s+(.*)$/);
-    const numbered = line.match(/^\d+[.)]\s+(.*)$/);
+    const numbered = line.match(/^(\d+)[.)]\s+(.*)$/);
     if (heading) {
       flushList();
       blocks.push({ type: "heading", parts: parseInline(heading[1]) });
@@ -42,9 +42,11 @@ export function parseAnswer(text) {
       const ordered = Boolean(numbered);
       if (!list || list.ordered !== ordered) {
         flushList();
-        list = { type: "list", ordered, items: [] };
+        // Keep the model's own numbering: items split by blank lines would otherwise each
+        // restart at 1, and a ranked list would show every item as #1.
+        list = { type: "list", ordered, items: [], start: numbered ? Number(numbered[1]) : 1 };
       }
-      list.items.push(parseInline((bullet || numbered)[1]));
+      list.items.push(parseInline(bullet ? bullet[1] : numbered[2]));
     } else {
       flushList();
       blocks.push({ type: "paragraph", parts: parseInline(line) });
