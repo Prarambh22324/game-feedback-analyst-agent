@@ -1,0 +1,11 @@
+[
+  {"id": "fo76-latest", "game": "fallout76", "question": "What are the biggest complaints in the latest patch?"},
+  {"id": "fo76-burning", "game": "fallout76", "question": "Did Burning Springs hurt the game? What got worse?"},
+  {"id": "fo76-servers", "game": "fallout76", "question": "What do players say about server disconnects?"},
+  {"id": "nms-forsaken", "game": "nomanssky", "question": "Did the Forsaken update improve reception?"},
+  {"id": "nms-fixfirst", "game": "nomanssky", "question": "What should the team fix first in the latest update?"},
+  {"id": "nms-building", "game": "nomanssky", "question": "What do players say about base building?"},
+  {"id": "cp-spike", "game": "cyberpunk2077", "question": "Did crash complaints spike after patch 2.5?"},
+  {"id": "cp-grew", "game": "cyberpunk2077", "question": "What complaints grew after patch 2.5?"},
+  {"id": "cp-crashes", "game": "cyberpunk2077", "question": "What do players say about crashes?"}
+]

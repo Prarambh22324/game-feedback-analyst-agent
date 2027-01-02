@@ -210,3 +210,4 @@ The one real defect was flagged 4 days after release. The slow audience shift to
 - The verifier's judge is the same 8B model that wrote the answers, scored against labels from a larger model. A stronger judge (for example the Gemini provider) may do better; that has not been measured.
 - The fix-first ranking has no ground truth: section 6 measures stability and the difference from volume, not whether its advice is right.
 - Spike detection has only 3 real events to check, and its power figures come from simulation, not from known past spikes.
+- Two more agent failures were seen outside the test set, while building the demo cache: "What do players say about multiplayer?" (No Man's Sky) was answered with general top complaints, because `cluster_complaints` was picked instead of search, and "How has sentiment changed across patches?" (Cyberpunk) added uncited claims about what players praised. They are not in the scored numbers above.

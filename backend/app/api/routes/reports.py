@@ -9,12 +9,13 @@ from __future__ import annotations
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy import text
 
 from app.api.deps import Services, SvcDep
+from app.demo.ratelimit import client_id
 from app.tools.base import ToolError
 from app.tools.report import ReportInput, generate_report
 
@@ -37,7 +38,15 @@ class ReportRequest(BaseModel):
 
 
 @router.post("", response_model=ReportCreated, status_code=201)
-async def create_report(req: ReportRequest, svc: SvcDep):
+async def create_report(req: ReportRequest, request: Request, svc: SvcDep):
+    if svc.settings.demo_mode:  # no model cost, but CPU and disk: limit it like replays
+        cid = client_id(request, svc.settings.trusted_proxy_hops)
+        if not svc.limits.cheap.hit(cid):
+            raise HTTPException(
+                status_code=429,
+                detail="Too many reports. Try again later.",
+                headers={"Retry-After": str(svc.limits.cheap.retry_after(cid))},
+            )
     try:
         res = await generate_report(
             svc.ctx,

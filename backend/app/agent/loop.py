@@ -35,6 +35,7 @@ from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait
 from app.agent.citations import check_citations
 from app.agent.prompts import build_catalog, system_prompt
 from app.agent.verifier import verify
+from app.demo.budget import estimate_cost
 from app.observability.runlog import RunRecord, ToolCallRecord, save_run
 from app.tools.base import ReviewOut, ToolContext
 from app.tools.registry import TOOLS, ToolOutcome, run_tool
@@ -369,7 +370,8 @@ class Agent:
                 # Own task + shield: when the client disconnects, cleanup can deliver a second
                 # cancellation; without the shield it interrupted this write (found in a live
                 # disconnect test) and the run was never recorded.
-                save = asyncio.ensure_future(save_run(self.ctx.sessionmaker, run))
+                cost = estimate_cost(self.ctx.settings, run.prompt_tokens, run.completion_tokens)
+                save = asyncio.ensure_future(save_run(self.ctx.sessionmaker, run, cost))
                 _background.add(save)
                 save.add_done_callback(_background.discard)
                 await asyncio.shield(save)

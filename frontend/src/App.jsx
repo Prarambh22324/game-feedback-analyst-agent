@@ -13,6 +13,10 @@ export default function App() {
   const [health, setHealth] = useState(null);
   const [reviewId, setReviewId] = useState(null);
   const [loadError, setLoadError] = useState(null);
+  const [demo, setDemo] = useState(null);
+  const refreshDemo = useCallback(() => {
+    api.demo().then(setDemo).catch(() => setDemo(null));
+  }, []);
 
   useEffect(() => {
     api
@@ -23,7 +27,8 @@ export default function App() {
       })
       .catch((e) => setLoadError(e.message));
     api.health().then(setHealth).catch(() => setHealth({ status: "down" }));
-  }, []);
+    refreshDemo();
+  }, [refreshDemo]);
 
   const game = games.find((g) => g.slug === slug);
   const closeDrawer = useCallback(() => setReviewId(null), []);
@@ -58,7 +63,15 @@ export default function App() {
       {loadError && <p className="msg-error banner">Backend unreachable: {loadError}</p>}
       <main className="layout">
         {/* key: a new game starts a fresh conversation, so context never leaks across games */}
-        <ChatPanel key={slug} game={slug} gameName={game?.name} onCite={setReviewId} />
+        <ChatPanel
+          key={slug}
+          game={slug}
+          gameName={game?.name}
+          onCite={setReviewId}
+          examples={(demo?.examples || []).filter((e) => e.game === slug)}
+          demo={demo}
+          onAnswered={refreshDemo}
+        />
         <aside className="dashboard">
           <SpikeAlerts key={`spikes-${slug}`} game={game} onCite={setReviewId} />
           <FixFirstPanel key={slug} game={game} onCite={setReviewId} />

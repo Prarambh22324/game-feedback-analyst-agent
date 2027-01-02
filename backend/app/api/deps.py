@@ -14,6 +14,7 @@ from fastapi import Depends, Request
 
 from app.agent.loop import Agent
 from app.config import Settings
+from app.demo.ratelimit import DemoLimits
 from app.tools.base import ToolContext
 
 
@@ -23,9 +24,14 @@ class Services:
     ctx: ToolContext
     agent: Agent
     chat_slots: asyncio.Semaphore = field(init=False)
+    limits: DemoLimits = field(init=False)
 
     def __post_init__(self) -> None:
-        self.chat_slots = asyncio.Semaphore(self.settings.max_concurrent_chats)
+        s = self.settings
+        self.chat_slots = asyncio.Semaphore(s.max_concurrent_chats)
+        self.limits = DemoLimits(
+            s.demo_live_per_hour, s.demo_global_live_per_hour, s.demo_cheap_per_hour
+        )
 
 
 def get_services(request: Request) -> Services:

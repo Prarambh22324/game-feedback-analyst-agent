@@ -227,6 +227,28 @@ Changes made to the tools during this stage:
 - **Not an agent tool:** `compare_patches` already gives the agent the same test and significance flags. A sixth tool would change the frozen tool-selection test for no new information.
 - **Thresholds were fixed before the backtest.** Results are in docs/RESULTS.md, section 7: 3 spikes in 22 comparisons, about one false spike per 50 comparisons, and the Cyberpunk 2.5 crash spike flagged on day 4. Only one of the three spikes was a defect, so every alert shows example reviews.
 
+## 6d. Public demo as built (feature 5)
+
+Everything is behind `DEMO_MODE=true`, so local use is unchanged. Code: `backend/app/demo/` and `scripts/build_demo_cache.py`.
+
+- **Preloaded examples:** `data/demo/examples.json` is the only list of example questions; the chat panel reads it from `GET /api/demo/examples`. `build_demo_cache.py` runs the real agent on each one and stores its event stream (tool calls, verification, final answer) in `answer_cache`. Preloaded answers never expire.
+- **Cached answers:** a question is keyed by its normalised text plus the game being viewed. In demo mode, a cached question is replayed with its tool trace and citations, marked "Cached answer · model · date · no model call". It costs no tokens and no live quota. Other live answers are cached for `ANSWER_CACHE_TTL_HOURS` (7 days), so a repeated question doesn't pay twice, and answers don't go stale as new reviews arrive.
+- **Rate limits** (in memory, one backend process), in order:
+  - per client: `DEMO_LIVE_PER_HOUR` live questions;
+  - all clients together: `DEMO_GLOBAL_LIVE_PER_HOUR`;
+  - cached replays and report builds: a looser `DEMO_CHEAP_PER_HOUR`.
+
+  A refusal further down gives back the quota already taken. A refusal is a 429 with `Retry-After` and a message pointing to the examples. Clients are a salted hash of their IP, kept only in memory. `X-Forwarded-For` is ignored unless `TRUSTED_PROXY_HOPS` says a proxy adds it, because otherwise a forged header would reset anyone's quota.
+- **Spending cap:**
+  - `save_run` adds every run's tokens and estimated cost to `llm_spend` (per UTC day and provider), in the same transaction as the run, so errored and cancelled runs count too.
+  - Live questions are refused with a 503 once either `DEMO_DAILY_BUDGET_USD` or `DEMO_DAILY_TOKEN_CAP` is reached. The token cap protects against prices left at 0. Cached answers keep working.
+  - Prices come from `.env`, because they change by model and over time.
+  - The check runs before a run starts, so the cap can be overshot by at most `MAX_CONCURRENT_CHATS` runs.
+  - Measured locally: about 7,800 prompt and 360 completion tokens per question, verifier included. That's the basis for sizing the cap.
+- **No secrets in the frontend:** the browser talks only to the backend, and the key lives only in the backend's `.env`. Tests check that `/health`, `/api/games`, `/api/demo/examples` and a chat stream never contain the key. They also check that the frontend source has no key names or `VITE_` key variables, and that it has no `.env` of its own.
+- **Curated examples:** the examples are picked to show the features and are not a quality measure (docs/RESULTS.md is). Two first choices were replaced after reading their cached answers. "What do players say about multiplayer?" got a generic top-complaints answer, because the agent picked `cluster_complaints` instead of search. "How has sentiment changed across patches?" added uncited claims about what players praised.
+- **Not done here:** hosting. It needs an account, a key and the database loaded on the host. The Gemini path of the provider factory has not been run, because there is no key on this machine.
+
 ## 7. API as built
 
 Run it with `uv run uvicorn app.main:app --port 8000`. The embedder and chat model load once at startup. These endpoints are live:
@@ -239,9 +261,10 @@ Run it with `uv run uvicorn app.main:app --port 8000`. The embedder and chat mod
 - `GET /api/reports/{id}/download`
 - `GET /api/insights/fix-first?game=&patch=` (patch defaults to the latest)
 - `GET /api/insights/spikes?game=&patch=&days=` and `GET /api/insights/spikes/history?game=`
+- `GET /api/demo/examples`
 - `GET /health`
 
-The demo and admin endpoints arrive with features 5 and 4.
+The admin endpoint arrives with feature 4.
 
 - **SSE:** the agent runs in its own task and feeds a queue. The response sends an SSE comment every 15 s while waiting, so proxies keep the connection open. The response is sent with `Cache-Control: no-cache` and `X-Accel-Buffering: no`.
 - **One chat at a time** (`MAX_CONCURRENT_CHATS=1`), because one local GPU serves the model. A second chat waits up to 30 s, then gets `429` with `Retry-After`. The slot is freed when the stream ends, including on disconnect.
@@ -275,4 +298,5 @@ The frontend is Vite with React 19 in plain JavaScript (`frontend/`). In develop
 - **Dark mode** uses its own color steps. The contrast ratios were computed, not eyeballed. All text pairs are at least 5.7:1, and bars against the surface are 4.1:1 (light) and 5.1:1 (dark). White text on the dark-mode accent failed, so dark mode uses dark text there.
 - **Fix-first panel:** the top 6 topics for a chosen patch, each with a stacked bar of its reach, severity and trend points (reference palette slots 1–3, with a legend and a hover tooltip that gives the numbers). Each topic also shows its review count, thumbs-down rate, change since the previous patch (marked significant or not) and example reviews that open the drawer. A note appears when the top 3 is within noise, and there is a table view.
 - **Spike alerts panel:** the latest patch by default, or any patch. Spikes and watches carry reserved status colours on an icon, always with a text label ("Spike", "Watch", "Alert"), so colour never carries meaning alone. Each one shows its share before and after, the ratio, counts, adjusted p, the gates a watch still misses, and example reviews. The panel also shows a "collecting data" progress bar below the minimum sample, a note that a spike can be an event outside the game, and a past-patches table.
+- **Demo mode:** example questions come from the backend. In demo mode, cached ones are marked "instant", replayed answers carry a "Cached answer" note, and a line under the input shows the live questions left this hour, or says the day's budget is used up. Refusals (429/503) show the backend's message in the chat.
 - **Switching games** starts a fresh conversation, so context never carries over between games.

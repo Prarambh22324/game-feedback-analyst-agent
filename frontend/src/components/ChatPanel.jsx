@@ -4,24 +4,6 @@ import { applyEvent, newAssistantMessage } from "../lib/chatState.js";
 import AnswerView from "./AnswerView.jsx";
 import ToolTrace from "./ToolTrace.jsx";
 
-const EXAMPLES = {
-  fallout76: [
-    "What are the biggest complaints in the latest patch?",
-    "Did Burning Springs hurt the game? What got worse?",
-    "What do players say about server disconnects?",
-  ],
-  nomanssky: [
-    "Did the Forsaken update improve reception?",
-    "What are players complaining about most?",
-    "What do players say about multiplayer?",
-  ],
-  cyberpunk2077: [
-    "How has sentiment changed across patches?",
-    "What complaints grew after patch 2.5?",
-    "What do players say about crashes?",
-  ],
-};
-
 function AssistantMessage({ msg, onCite }) {
   const writing = msg.status === "streaming" && !msg.answer;
   return (
@@ -41,7 +23,12 @@ function AssistantMessage({ msg, onCite }) {
       ) : null}
       {msg.status === "error" && <p className="msg-error">{msg.error}</p>}
       {msg.status === "stopped" && <p className="msg-note">Stopped.</p>}
-      {msg.usage && (
+      {msg.cached ? (
+        <p className="usage cached-note">
+          Cached answer · {msg.cached.model} · {new Date(msg.cached.created_at).toLocaleDateString()} · no
+          model call
+        </p>
+      ) : msg.usage && (
         <p className="usage">
           {(msg.usage.latency_ms / 1000).toFixed(1)} s · {msg.usage.steps} steps ·{" "}
           {msg.usage.prompt_tokens + msg.usage.completion_tokens} tokens · {msg.model}
@@ -51,7 +38,7 @@ function AssistantMessage({ msg, onCite }) {
   );
 }
 
-export default function ChatPanel({ game, gameName, onCite }) {
+export default function ChatPanel({ game, gameName, onCite, examples = [], demo = null, onAnswered }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -87,6 +74,7 @@ export default function ChatPanel({ game, gameName, onCite }) {
     } finally {
       setBusy(false);
       abortRef.current = null;
+      onAnswered?.();
     }
   }
 
@@ -100,9 +88,10 @@ export default function ChatPanel({ game, gameName, onCite }) {
               claim links to the reviews behind it.
             </p>
             <div className="examples">
-              {(EXAMPLES[game] || []).map((q) => (
-                <button key={q} type="button" className="example" onClick={() => ask(q)}>
-                  {q}
+              {examples.map((e) => (
+                <button key={e.id} type="button" className="example" onClick={() => ask(e.question)}>
+                  {e.question}
+                  {demo?.demo_mode && e.cached && <span className="instant"> · instant</span>}
                 </button>
               ))}
             </div>
@@ -150,6 +139,14 @@ export default function ChatPanel({ game, gameName, onCite }) {
           </button>
         )}
       </form>
+      {demo?.demo_mode && (
+        <p className="demo-note">
+          Public demo: example questions answer instantly from cache.{" "}
+          {demo.budget_ok === false
+            ? "Today's model budget is used up, so only cached answers are available."
+            : `${demo.live_questions_left} of ${demo.live_per_hour} live questions left this hour.`}
+        </p>
+      )}
     </section>
   );
 }

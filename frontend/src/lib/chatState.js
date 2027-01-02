@@ -57,6 +57,7 @@ export function applyEvent(msg, ev) {
         answer: ev.answer,
         citations: ev.citations,
         usage: ev.usage,
+        cached: ev.cached ?? null,
         streamText: "",
       };
     case "error":

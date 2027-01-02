@@ -48,6 +48,18 @@ class Settings(BaseSettings):
     max_concurrent_chats: int = 1  # one local GPU: queue chats instead of thrashing VRAM
     chat_queue_timeout_s: float = 30.0
 
+    # Public demo (feature 5). Off locally; the hosted demo sets DEMO_MODE=true.
+    demo_mode: bool = False
+    demo_live_per_hour: int = 5  # live (model) questions per client per hour
+    demo_global_live_per_hour: int = 60  # live questions per hour, all clients together
+    demo_cheap_per_hour: int = 120  # cached replays and report builds per client per hour
+    demo_daily_budget_usd: float = 1.0
+    demo_daily_token_cap: int = 2_000_000  # backs up the dollar cap if prices are left at 0
+    llm_price_in_per_mtok: float = 0.0  # USD per million prompt tokens, from the provider
+    llm_price_out_per_mtok: float = 0.0
+    answer_cache_ttl_hours: float = 168.0  # preloaded examples never expire
+    trusted_proxy_hops: int = 0  # proxies in front that append X-Forwarded-For; 0 = ignore it
+
     # Data paths
     data_dir: Path = REPO_ROOT / "data"
 
@@ -58,6 +70,10 @@ class Settings(BaseSettings):
     @property
     def raw_dir(self) -> Path:
         return self.data_dir / "raw"
+
+    @property
+    def demo_examples_path(self) -> Path:
+        return self.data_dir / "demo" / "examples.json"
 
 
 @lru_cache

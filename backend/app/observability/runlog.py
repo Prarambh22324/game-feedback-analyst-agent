@@ -48,7 +48,12 @@ class RunRecord:
     tool_calls: list[ToolCallRecord] = field(default_factory=list)
 
 
-async def save_run(maker: async_sessionmaker[AsyncSession], run: RunRecord) -> bool:
+async def save_run(
+    maker: async_sessionmaker[AsyncSession], run: RunRecord, cost_usd: float = 0.0
+) -> bool:
+    """Record the run, its tool calls and its spend in one transaction. The spend ledger
+    (llm_spend, per UTC day and provider) is what the demo's daily cap reads, so every run
+    counts, including errored and cancelled ones."""
     try:
         async with maker() as s, s.begin():
             await s.execute(
@@ -99,6 +104,23 @@ async def save_run(maker: async_sessionmaker[AsyncSession], run: RunRecord) -> b
                         for c in run.tool_calls
                     ],
                 )
+            await s.execute(
+                text("""
+                  INSERT INTO llm_spend (day, provider, tokens_in, tokens_out, est_cost_usd)
+                  VALUES (:day, :provider, :ti, :to, :usd)
+                  ON CONFLICT (day, provider) DO UPDATE SET
+                    tokens_in = llm_spend.tokens_in + EXCLUDED.tokens_in,
+                    tokens_out = llm_spend.tokens_out + EXCLUDED.tokens_out,
+                    est_cost_usd = llm_spend.est_cost_usd + EXCLUDED.est_cost_usd
+                """),
+                {
+                    "day": run.created_at.astimezone(UTC).date(),
+                    "provider": run.provider,
+                    "ti": run.prompt_tokens,
+                    "to": run.completion_tokens,
+                    "usd": round(cost_usd, 6),
+                },
+            )
         return True
     except Exception:
         log.exception("could not save agent run %s", run.id)
