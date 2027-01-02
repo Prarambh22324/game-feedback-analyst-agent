@@ -136,6 +136,7 @@ To re-create the sheet (for example with a different size), use `--out new_file.
 
 - `citation_labels_agent_20270101T172813Z.csv`: the **test** labels. For each sentence in the 50 test answers, one row per cited review, with `supports` set to 1 or 0. It holds the model's sentences and review IDs, not review text.
 - `dev_queries.jsonl` and `citation_labels_dev_agent_20270101T174212Z.csv`: the **dev** set. These are the 10 probe questions, which are kept out of the test set, with their 38 labelled citations. The verifier's judge prompt was developed only on these. It was frozen before being run on the test labels.
+- `dev_queries.jsonl` d11–d19 were added on 2027-01-02, after the fix-first regression run, to check the boundary between "what to fix first" (`order="fix_priority"`) and "did it grow" (`compare_patches`) questions. Because they were written after seeing q40 fail, they are dev-only and are never used for reported results. Their runs are `dev_ff_before_*.json` and `dev_ff_repeat_*.json`.
 
 To re-score the verifier on the frozen answers:
 
