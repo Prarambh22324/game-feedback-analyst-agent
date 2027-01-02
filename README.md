@@ -10,6 +10,10 @@ It runs fully local on one laptop GPU (qwen3:8b through Ollama, RTX 4060 8 GB). 
 
 **Stack:** Python · FastAPI · LangChain tool calling · Pydantic · PostgreSQL + pgvector · React (JavaScript) · Docker Compose · Ollama (or Gemini, by `.env` switch).
 
+![The dashboard answering "Did crash complaints spike after patch 2.5?" for Cyberpunk 2077, beside the spike alert and fix-first panels for the same patch](docs/images/dashboard.png)
+
+*A live answer from qwen3:8b (8 s, 2 steps). Left: the tool call with its arguments, the answer with numbered citations, and the verifier's result (3 of 4 citations verified, 1 removed). Right: the spike alert and the fix-first ranking for patch 2.5, computed independently; they agree with the answer on 1.05% → 2.86%, p = 0.00011. The answer's last sentence overreaches: patch 2.31 already had 43 crash complaints, so the problem was not new. The verifier judges cited sentences only, so this uncited one passed without a note.*
+
 ## What it does
 
 - **Agent with 5 read-only tools:**
@@ -155,6 +159,7 @@ cd frontend && npm test                  # 20 tests
 - **Known agent misses:**
   - 4–5 of the 50 test questions get the wrong tool set. One example is q40 ("did crash complaints grow?"), which goes to the fix-first ranking instead of comparing patches.
   - On off-topic prompts the agent answers instead of steering back to game feedback.
+  - Seen while taking the screenshot above (not in the scored numbers): asked what Fallout 76 should fix first "after the latest patch", the agent left out the patch and ranked all patches together. Asked again with the patch named, it passed the patch but reordered the tool's ranking in its answer (it put #2 first and #1 last). The verifier checks that citations support their sentences, not that the answer repeats the tool's numbers and order.
 - **The verifier's judge is the same 8B model** that wrote the answers. A stronger judge has not been measured.
 - **No ground truth for fix-first:** the evaluation measures how stable the ranking is and how it differs from ranking by volume, not whether its advice is right.
 - **Spike alerts have only 3 real events to check against:** only one was a real defect (Cyberpunk 2.5 crashes). The other two were player backlash. Detection power comes from simulation.
