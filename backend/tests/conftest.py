@@ -25,6 +25,10 @@ async def maker():
                     await conn.execute(text(stmt))
     except (OSError, Exception) as exc:  # no server, no database, no pgvector
         await engine.dispose()
+        # CI sets REQUIRE_TEST_DB so a broken database fails the run instead of skipping
+        # every DB test and reporting green.
+        if os.getenv("REQUIRE_TEST_DB"):
+            pytest.fail(f"test database unavailable: {exc!r}")
         pytest.skip(f"test database unavailable: {exc.__class__.__name__}")
     yield async_sessionmaker(engine, expire_on_commit=False)
     await engine.dispose()
